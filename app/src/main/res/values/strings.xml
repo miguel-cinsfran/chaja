@@ -5,6 +5,15 @@
     <string name="titulo_configuracion">Configuración</string>
     <string name="titulo_ayuda">Ayuda</string>
     <string name="avisos_vacio">No hay avisos. Cuando la Dirección de Meteorología e Hidrología publique uno para sus departamentos, lo verá aquí. Elija sus departamentos en Configuración.</string>
+    <string name="aviso_estado_nuevo">Nuevo</string>
+    <string name="aviso_estado_actualizado">Actualizado</string>
+    <string name="aviso_estado_finalizado">Finalizado</string>
+    <string name="aviso_estado">Estado: %1$s</string>
+    <string name="aviso_departamentos">Departamentos: %1$s</string>
+    <string name="aviso_emitido">Emitido: %1$s</string>
+    <string name="aviso_finalizado_el">Finalizado: %1$s</string>
+    <string name="avisos_cargando">Cargando avisos…</string>
+    <string name="avisos_error">No se pudieron leer los avisos. Inténtelo de nuevo.</string>
     <string name="ayuda_texto">Chaja muestra avisos oficiales de la Dirección de Meteorología e Hidrología para los departamentos que elija en Configuración. Revisa los avisos en segundo plano y le avisa cuando aparece uno nuevo. Los avisos no reemplazan los canales oficiales de emergencia.</string>
     <string name="nombre_del_lugar">Nombre del lugar</string>
     <string name="avisos_de_lluvia">Avisos de lluvia</string>

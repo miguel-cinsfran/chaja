@@ -18,14 +18,18 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.heightIn
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
+import androidx.compose.material3.Card
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
@@ -59,6 +63,9 @@ import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.miguelcinsfran.chaja.ajustes.Ajustes
+import com.miguelcinsfran.chaja.aviso.FormatoAviso
+import com.miguelcinsfran.chaja.registro.Aviso
+import com.miguelcinsfran.chaja.registro.EstadoAviso
 import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
@@ -97,7 +104,7 @@ fun PantallaPrincipal(contenedor: Contenedor) {
     ) { paddingInterno ->
         Box(modifier = Modifier.fillMaxSize().padding(paddingInterno)) {
             when (destino) {
-                Destino.Avisos -> PantallaAvisos()
+                Destino.Avisos -> PantallaAvisos(contenedor, mostrarError)
                 Destino.Configuracion -> PantallaConfiguracion(contenedor, mostrarAviso, mostrarError)
                 Destino.Ayuda -> PantallaAyuda()
             }
@@ -170,20 +177,101 @@ private fun EncabezadoPantalla(titulo: String) {
 }
 
 @Composable
-private fun PantallaAvisos() {
+private fun PantallaAvisos(contenedor: Contenedor, mostrarError: (String) -> Unit) {
+    var avisos by remember { mutableStateOf<List<Aviso>>(emptyList()) }
+    var cargando by remember { mutableStateOf(true) }
+    val textoError = stringResource(R.string.avisos_error)
+    LaunchedEffect(Unit) {
+        try {
+            avisos = contenedor.repositorioAvisos.todos()
+        } catch (e: CancellationException) {
+            throw e
+        } catch (e: Exception) {
+            mostrarError(textoError)
+        }
+        cargando = false
+    }
     Column(
         modifier = Modifier
             .fillMaxSize()
-            .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 16.dp)
     ) {
         EncabezadoPantalla(stringResource(R.string.titulo_avisos))
-        Text(
-            text = stringResource(R.string.avisos_vacio),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 16.dp)
-        )
+        when {
+            cargando -> Text(
+                text = stringResource(R.string.avisos_cargando),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 16.dp)
+            )
+            avisos.isEmpty() -> Text(
+                text = stringResource(R.string.avisos_vacio),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurfaceVariant,
+                modifier = Modifier.padding(top = 16.dp)
+            )
+            else -> LazyColumn(
+                modifier = Modifier.weight(1f),
+                contentPadding = PaddingValues(top = 16.dp),
+                verticalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                items(avisos, key = { it.clave }) { aviso ->
+                    TarjetaAviso(aviso)
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun TarjetaAviso(aviso: Aviso) {
+    val textoEstado = stringResource(
+        when (aviso.estado) {
+            EstadoAviso.NUEVO -> R.string.aviso_estado_nuevo
+            EstadoAviso.ACTUALIZADO -> R.string.aviso_estado_actualizado
+            EstadoAviso.FINALIZADO -> R.string.aviso_estado_finalizado
+        }
+    )
+    Card(modifier = Modifier.fillMaxWidth()) {
+        Column(
+            modifier = Modifier.padding(16.dp),
+            verticalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            Text(
+                text = aviso.fenomeno,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.semantics { heading() }
+            )
+            Text(
+                text = stringResource(R.string.aviso_estado, textoEstado),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = stringResource(R.string.aviso_departamentos, aviso.departamentos.joinToString(", ")),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            Text(
+                text = stringResource(R.string.aviso_emitido, FormatoAviso.fecha(aviso.fechaEmision)),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            aviso.vigenciaFin?.let { fin ->
+                Text(
+                    text = stringResource(R.string.aviso_finalizado_el, FormatoAviso.fecha(fin)),
+                    style = MaterialTheme.typography.bodyMedium,
+                    color = MaterialTheme.colorScheme.onSurface
+                )
+            }
+            Text(
+                text = aviso.texto,
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+        }
     }
 }
 
