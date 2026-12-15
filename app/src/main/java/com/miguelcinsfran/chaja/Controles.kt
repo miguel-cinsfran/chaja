@@ -20,6 +20,7 @@ import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Card
+import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Scaffold
@@ -299,10 +300,10 @@ private fun PantallaAvisos(
             else -> LazyColumn(
                 modifier = Modifier.weight(1f),
                 contentPadding = PaddingValues(top = 16.dp),
-                verticalArrangement = Arrangement.spacedBy(16.dp)
+                verticalArrangement = Arrangement.spacedBy(0.dp)
             ) {
                 items(avisos, key = { it.clave }) { aviso ->
-                    TarjetaAviso(aviso)
+                    FilaAviso(aviso)
                 }
             }
         }
@@ -310,7 +311,7 @@ private fun PantallaAvisos(
 }
 
 @Composable
-private fun TarjetaAviso(aviso: Aviso) {
+private fun FilaAviso(aviso: Aviso) {
     val textoEstado = stringResource(
         when (aviso.estado) {
             EstadoAviso.NUEVO -> R.string.aviso_estado_nuevo
@@ -318,47 +319,63 @@ private fun TarjetaAviso(aviso: Aviso) {
             EstadoAviso.FINALIZADO -> R.string.aviso_estado_finalizado
         }
     )
-    Card(modifier = Modifier.fillMaxWidth()) {
-        Column(
-            modifier = Modifier.padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
-        ) {
+    Column(
+        modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp)
+    ) {
+        Text(
+            text = aviso.fenomeno,
+            style = MaterialTheme.typography.titleMedium,
+            fontWeight = FontWeight.Medium,
+            color = MaterialTheme.colorScheme.onSurface,
+            modifier = Modifier.semantics { heading() }
+        )
+        Text(
+            text = stringResource(R.string.aviso_estado, textoEstado),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            text = stringResource(R.string.aviso_departamentos, aviso.departamentos.joinToString(", ")),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        Text(
+            text = stringResource(R.string.aviso_emitido, FormatoAviso.fecha(aviso.fechaEmision)),
+            style = MaterialTheme.typography.bodyMedium,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        aviso.vigenciaFin?.let { fin ->
             Text(
-                text = aviso.fenomeno,
-                style = MaterialTheme.typography.titleMedium,
-                fontWeight = FontWeight.Medium,
-                color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.semantics { heading() }
-            )
-            Text(
-                text = stringResource(R.string.aviso_estado, textoEstado),
+                text = stringResource(R.string.aviso_finalizado_el, FormatoAviso.fecha(fin)),
                 style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = stringResource(R.string.aviso_departamentos, aviso.departamentos.joinToString(", ")),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            Text(
-                text = stringResource(R.string.aviso_emitido, FormatoAviso.fecha(aviso.fechaEmision)),
-                style = MaterialTheme.typography.bodyMedium,
-                color = MaterialTheme.colorScheme.onSurface
-            )
-            aviso.vigenciaFin?.let { fin ->
-                Text(
-                    text = stringResource(R.string.aviso_finalizado_el, FormatoAviso.fecha(fin)),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-            }
-            Text(
-                text = aviso.texto,
-                style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface
             )
         }
+        Text(
+            text = aviso.texto,
+            style = MaterialTheme.typography.bodyLarge,
+            color = MaterialTheme.colorScheme.onSurface
+        )
+        HorizontalDivider()
     }
+}
+
+@Composable
+private fun SeccionAyuda(tituloRes: Int, textoRes: Int) {
+    Text(
+        text = stringResource(tituloRes),
+        style = MaterialTheme.typography.titleMedium,
+        fontWeight = FontWeight.Medium,
+        color = MaterialTheme.colorScheme.onSurface,
+        modifier = Modifier.padding(top = 24.dp).semantics { heading() }
+    )
+    Text(
+        text = stringResource(textoRes),
+        style = MaterialTheme.typography.bodyLarge,
+        color = MaterialTheme.colorScheme.onSurfaceVariant,
+        modifier = Modifier.padding(top = 8.dp)
+    )
 }
 
 @Composable
@@ -370,17 +387,10 @@ private fun PantallaAyuda() {
             .padding(horizontal = 16.dp, vertical = 16.dp)
     ) {
         EncabezadoPantalla(stringResource(R.string.titulo_ayuda))
-        Text(
-            text = stringResource(R.string.ayuda_texto),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 16.dp)
-        )
-        Text(
-            text = stringResource(R.string.ayuda_limites),
-            style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant,
-            modifier = Modifier.padding(top = 16.dp)
-        )
+        SeccionAyuda(R.string.ayuda_que_hace_titulo, R.string.ayuda_que_hace)
+        SeccionAyuda(R.string.ayuda_como_avisa_titulo, R.string.ayuda_como_avisa)
+        SeccionAyuda(R.string.ayuda_datos_titulo, R.string.ayuda_datos)
+        SeccionAyuda(R.string.ayuda_privacidad_titulo, R.string.ayuda_privacidad)
+        SeccionAyuda(R.string.ayuda_limites_titulo, R.string.ayuda_limites)
     }
 }

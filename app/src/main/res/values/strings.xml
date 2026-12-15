@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Chaja</string>
+    <string name="app_name">Chajá</string>
     <string name="titulo_avisos">Avisos</string>
     <string name="titulo_configuracion">Configuración</string>
     <string name="titulo_ayuda">Ayuda</string>
@@ -14,7 +14,15 @@
     <string name="aviso_finalizado_el">Finalizado: %1$s</string>
     <string name="avisos_cargando">Cargando avisos…</string>
     <string name="avisos_error">No se pudieron leer los avisos. Inténtelo de nuevo.</string>
-    <string name="ayuda_texto">Chaja muestra avisos oficiales de la Dirección de Meteorología e Hidrología para los departamentos que elija en Configuración. Revisa los avisos en segundo plano y le avisa cuando aparece uno nuevo. Los avisos no reemplazan los canales oficiales de emergencia.</string>
+    <string name="ayuda_que_hace_titulo">Qué hace</string>
+    <string name="ayuda_que_hace">Chajá muestra avisos oficiales de la Dirección de Meteorología e Hidrología para los departamentos que elija en Configuración.</string>
+    <string name="ayuda_como_avisa_titulo">Cómo avisa</string>
+    <string name="ayuda_como_avisa">Revisa los avisos en segundo plano cada 15 minutos cuando hay conexión. Si aparece un aviso nuevo para sus departamentos, muestra una notificación; si ya lo vio, no lo repite.</string>
+    <string name="ayuda_datos_titulo">De dónde vienen los datos</string>
+    <string name="ayuda_datos">Los avisos vienen de la página de avisos de la DMH. No reemplazan los canales oficiales de emergencia.</string>
+    <string name="ayuda_privacidad_titulo">Privacidad</string>
+    <string name="ayuda_privacidad">No necesita cuenta. Los departamentos y los avisos se guardan en el teléfono. La ubicación solo se usa si toca «Usar mi ubicación», de forma aproximada y local.</string>
+    <string name="ayuda_limites_titulo">Límites y atribución</string>
     <string name="ayuda_limites">Los límites departamentales son referenciales y provienen de geoBoundaries (CC BY 4.0).</string>
     <string name="nombre_del_lugar">Nombre del lugar</string>
     <string name="avisos_de_lluvia">Avisos de lluvia</string>
@@ -42,7 +50,7 @@
     <string name="ubicacion_error">No se pudo obtener la ubicación. Inténtelo de nuevo.</string>
     <string name="configuracion_notificaciones_titulo">Notificaciones</string>
     <string name="notificaciones_permitidas">Las notificaciones están permitidas.</string>
-    <string name="notificaciones_no_permitidas">Las notificaciones no están permitidas. Sin permiso, Chaja revisa los avisos pero no muestra notificaciones.</string>
+    <string name="notificaciones_no_permitidas">Las notificaciones no están permitidas. Sin permiso, Chajá revisa los avisos pero no muestra notificaciones.</string>
     <string name="permitir_notificaciones">Permitir notificaciones</string>
     <string name="abrir_ajustes_notificaciones">Abrir ajustes de notificaciones</string>
     <string name="notificaciones_concedidas">Notificaciones permitidas.</string>
