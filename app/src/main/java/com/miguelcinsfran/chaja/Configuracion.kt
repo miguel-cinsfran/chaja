@@ -93,8 +93,20 @@ fun PantallaConfiguracion(
     val plantillaPropuesta = stringResource(R.string.ubicacion_propuesta)
     val resumenDepartamentos = when {
         seleccionados.isEmpty() -> stringResource(R.string.departamentos_ninguno)
-        seleccionados.size == 1 -> stringResource(R.string.departamentos_uno, seleccionados.first())
+        seleccionados.size == 1 -> stringResource(R.string.departamentos_uno)
         else -> stringResource(R.string.departamentos_varios, seleccionados.size)
+    }
+    val textoY = stringResource(R.string.departamentos_y)
+    val fraseDepartamentos = if (seleccionados.isEmpty()) {
+        stringResource(R.string.configuracion_departamentos_ninguno)
+    } else {
+        val ordenados = LugaresParaguay.todos.filter { it in seleccionados }
+        val nombres = if (ordenados.size == 1) {
+            ordenados.first()
+        } else {
+            ordenados.dropLast(1).joinToString(", ") + textoY + ordenados.last()
+        }
+        stringResource(R.string.configuracion_departamentos_actual, nombres)
     }
     val alcance = rememberCoroutineScope()
 
@@ -181,7 +193,7 @@ fun PantallaConfiguracion(
                 modifier = Modifier.semantics { heading() }
             )
             Text(
-                text = stringResource(R.string.configuracion_departamentos_ayuda),
+                text = fraseDepartamentos,
                 style = MaterialTheme.typography.bodyMedium,
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
@@ -194,12 +206,12 @@ fun PantallaConfiguracion(
             ) {
                 Column(modifier = Modifier.fillMaxWidth()) {
                     Text(
-                        text = resumenDepartamentos,
-                        style = MaterialTheme.typography.bodyLarge
-                    )
-                    Text(
                         text = stringResource(R.string.abrir_departamentos),
                         style = MaterialTheme.typography.labelLarge
+                    )
+                    Text(
+                        text = resumenDepartamentos,
+                        style = MaterialTheme.typography.bodyLarge
                     )
                 }
             }

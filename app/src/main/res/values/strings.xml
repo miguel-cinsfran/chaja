@@ -27,10 +27,12 @@
     <string name="guardar_configuracion">Guardar configuración</string>
     <string name="configuracion_guardada">Configuración guardada.</string>
     <string name="configuracion_departamentos_titulo">Departamentos</string>
-    <string name="configuracion_departamentos_ayuda">Elija los departamentos para los que quiere recibir avisos.</string>
+    <string name="configuracion_departamentos_actual">Actualmente recibe información sobre: %1$s.</string>
+    <string name="configuracion_departamentos_ninguno">Actualmente no recibe información sobre ningún departamento.</string>
     <string name="departamentos_ninguno">Ningún departamento elegido</string>
-    <string name="departamentos_uno">%1$s</string>
+    <string name="departamentos_uno">1 departamento elegido</string>
     <string name="departamentos_varios">%1$d departamentos elegidos</string>
+    <string name="departamentos_y"> y </string>
     <string name="abrir_departamentos">Elegir departamentos</string>
     <string name="cerrar_departamentos">Cerrar</string>
     <string name="usar_ubicacion">Usar mi ubicación</string>
