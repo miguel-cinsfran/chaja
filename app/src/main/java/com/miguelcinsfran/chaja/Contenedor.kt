@@ -21,13 +21,13 @@ class Contenedor(contexto: Context) {
         "chaja.db"
     ).build()
 
-    private val repositorioAvisos = RepositorioAvisos(baseDatos)
+    val repositorioAvisos = RepositorioAvisos(baseDatos)
 
     private val almacen = PreferenceDataStoreFactory.create(
         produceFile = { File(contextoAplicacion.filesDir, "ajustes.preferences_pb") }
     )
 
-    private val repositorioAjustes = RepositorioAjustes(almacen)
+    val repositorioAjustes = RepositorioAjustes(almacen)
 
     private val sincronizador = Sincronizador(repositorioAvisos, repositorioAjustes)
 

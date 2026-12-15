@@ -1,14 +1,19 @@
 package com.miguelcinsfran.chaja
 
+import android.Manifest
+import android.content.Context
+import android.content.Intent
+import android.content.pm.PackageManager
+import android.os.Build
+import android.provider.Settings
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
-import androidx.compose.foundation.clickable
 import androidx.compose.foundation.focusable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
@@ -17,27 +22,21 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
-import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
-import androidx.compose.material3.DropdownMenu
-import androidx.compose.material3.DropdownMenuItem
-import androidx.compose.material3.FilledTonalButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.OutlinedTextField
-import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Scaffold
-import androidx.compose.material3.Slider
 import androidx.compose.material3.SnackbarDuration
 import androidx.compose.material3.SnackbarHost
 import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -49,17 +48,18 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
-import androidx.compose.ui.semantics.clearAndSetSemantics
-import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.heading
-import androidx.compose.ui.semantics.role
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
-import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.app.NotificationManagerCompat
+import androidx.core.content.ContextCompat
+import com.miguelcinsfran.chaja.ajustes.Ajustes
+import kotlinx.coroutines.CancellationException
 import kotlinx.coroutines.launch
 
 enum class Destino(val tituloRes: Int) {
@@ -69,7 +69,7 @@ enum class Destino(val tituloRes: Int) {
 }
 
 @Composable
-fun PantallaPrincipal() {
+fun PantallaPrincipal(contenedor: Contenedor) {
     var destinoNombre by rememberSaveable { mutableStateOf(Destino.Avisos.name) }
     val destino = Destino.valueOf(destinoNombre)
 
@@ -98,7 +98,7 @@ fun PantallaPrincipal() {
         Box(modifier = Modifier.fillMaxSize().padding(paddingInterno)) {
             when (destino) {
                 Destino.Avisos -> PantallaAvisos()
-                Destino.Configuracion -> PantallaConfiguracion(mostrarAviso, mostrarError)
+                Destino.Configuracion -> PantallaConfiguracion(contenedor, mostrarAviso, mostrarError)
                 Destino.Ayuda -> PantallaAyuda()
             }
         }
@@ -199,20 +199,50 @@ private fun PantallaAyuda() {
         Text(
             text = stringResource(R.string.ayuda_texto),
             style = MaterialTheme.typography.bodyLarge,
-            color = MaterialTheme.colorScheme.onSurface,
+            color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 16.dp)
         )
     }
 }
 
 @Composable
-private fun PantallaConfiguracion(mostrarAviso: (String) -> Unit, mostrarError: (String) -> Unit) {
-    var nombreDelLugar by rememberSaveable { mutableStateOf("") }
-    var avisosDeLluvia by rememberSaveable { mutableStateOf(true) }
-    var frecuencia by rememberSaveable { mutableStateOf(R.string.frecuencia_resumen_diario) }
-    var departamento by rememberSaveable { mutableStateOf(LugaresParaguay.todos.first()) }
-    var intensidad by rememberSaveable { mutableStateOf(5) }
-    var detallesAbiertos by rememberSaveable { mutableStateOf(false) }
+private fun PantallaConfiguracion(
+    contenedor: Contenedor,
+    mostrarAviso: (String) -> Unit,
+    mostrarError: (String) -> Unit
+) {
+    val contexto = LocalContext.current
+    val ajustes by contenedor.repositorioAjustes.ajustes.collectAsState(initial = Ajustes())
+    var seleccionados by remember { mutableStateOf<Set<String>>(emptySet()) }
+    LaunchedEffect(ajustes.departamentos) {
+        seleccionados = ajustes.departamentos.toSet()
+    }
+    var notificacionesHabilitadas by remember { mutableStateOf(estanHabilitadasLasNotificaciones(contexto)) }
+
+    val textoGuardada = stringResource(R.string.configuracion_guardada)
+    val textoSinDepartamentos = stringResource(R.string.configuracion_sin_departamentos)
+    val textoNoGuardada = stringResource(R.string.configuracion_no_guardada)
+    val textoConcedidas = stringResource(R.string.notificaciones_concedidas)
+    val textoDenegadas = stringResource(R.string.notificaciones_denegadas)
+    val alcance = rememberCoroutineScope()
+
+    val lanzadorPermiso = rememberLauncherForActivityResult(ActivityResultContracts.RequestPermission()) { concedido ->
+        notificacionesHabilitadas = estanHabilitadasLasNotificaciones(contexto)
+        if (concedido) {
+            mostrarAviso(textoConcedidas)
+        } else {
+            mostrarError(textoDenegadas)
+        }
+    }
+    val lanzadorAjustes = rememberLauncherForActivityResult(ActivityResultContracts.StartActivityForResult()) {
+        notificacionesHabilitadas = estanHabilitadasLasNotificaciones(contexto)
+    }
+
+    val mostrarBotonPermiso = Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        ContextCompat.checkSelfPermission(
+            contexto,
+            Manifest.permission.POST_NOTIFICATIONS
+        ) != PackageManager.PERMISSION_GRANTED
 
     Column(
         modifier = Modifier
@@ -223,260 +253,119 @@ private fun PantallaConfiguracion(mostrarAviso: (String) -> Unit, mostrarError: 
     ) {
         EncabezadoPantalla(stringResource(R.string.titulo_configuracion))
 
-        OutlinedTextField(
-            value = nombreDelLugar,
-            onValueChange = { nombreDelLugar = it },
-            label = { Text(stringResource(R.string.nombre_del_lugar)) },
-            singleLine = true,
-            modifier = Modifier.fillMaxWidth()
-        )
-
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 48.dp)
-                .toggleable(value = avisosDeLluvia, role = Role.Checkbox) { avisosDeLluvia = it }
-                .semantics(mergeDescendants = true) {},
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Checkbox(checked = avisosDeLluvia, onCheckedChange = null)
+        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
             Text(
-                text = stringResource(R.string.avisos_de_lluvia),
-                style = MaterialTheme.typography.bodyLarge,
+                text = stringResource(R.string.configuracion_departamentos_titulo),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
                 color = MaterialTheme.colorScheme.onSurface,
-                modifier = Modifier.padding(start = 8.dp)
+                modifier = Modifier.semantics { heading() }
             )
-        }
-
-        Column(modifier = Modifier.selectableGroup()) {
-            listOf(R.string.frecuencia_resumen_diario, R.string.frecuencia_solo_tormentas, R.string.frecuencia_nunca).forEach { opcionRes ->
-                val elegida = frecuencia == opcionRes
+            Text(
+                text = stringResource(R.string.configuracion_departamentos_ayuda),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            LugaresParaguay.todos.forEach { lugar ->
+                val marcado = lugar in seleccionados
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
-                        .selectable(selected = elegida, onClick = { frecuencia = opcionRes }, role = Role.RadioButton)
-                        .semantics(mergeDescendants = true) { selected = elegida },
+                        .toggleable(value = marcado, role = Role.Checkbox) { seleccionado ->
+                            seleccionados = if (seleccionado) {
+                                seleccionados + lugar
+                            } else {
+                                seleccionados - lugar
+                            }
+                        }
+                        .semantics(mergeDescendants = true) {},
                     verticalAlignment = Alignment.CenterVertically
                 ) {
-                    RadioButton(selected = elegida, onClick = null)
+                    Checkbox(checked = marcado, onCheckedChange = null)
                     Text(
-                        text = stringResource(opcionRes),
+                        text = lugar,
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(start = 8.dp)
                     )
                 }
             }
-        }
-
-        ComboDepartamento(
-            valor = departamento,
-            alElegir = { departamento = it }
-        )
-
-        Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
-            val textoIntensidad = stringResource(R.string.intensidad)
-            val valorIntensidad = stringResource(R.string.intensidad_valor, intensidad)
-            val mensajeIntensidad = stringResource(R.string.intensidad_completa, intensidad)
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = textoIntensidad,
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.weight(1f))
-                Text(
-                    text = valorIntensidad,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.clearAndSetSemantics {}
-                )
-            }
-            Slider(
-                value = intensidad.toFloat(),
-                onValueChange = { intensidad = it.toInt().coerceIn(1, 10) },
-                onValueChangeFinished = { mostrarAviso(mensajeIntensidad) },
-                valueRange = 1f..10f,
-                steps = 8,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .semantics {
-                        contentDescription = textoIntensidad
-                        stateDescription = valorIntensidad
-                    }
-            )
-        }
-
-        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
-            val mensajeGuardada = stringResource(R.string.configuracion_guardada)
-            val mensajePrueba = stringResource(R.string.aviso_de_prueba)
-            val mensajeSinConexion = stringResource(R.string.sin_conexion_mensaje)
             Button(
-                onClick = { mostrarAviso(mensajeGuardada) },
+                onClick = {
+                    alcance.launch {
+                        try {
+                            contenedor.repositorioAjustes.guardarDepartamentos(seleccionados)
+                            if (seleccionados.isEmpty()) {
+                                mostrarAviso(textoSinDepartamentos)
+                            } else {
+                                mostrarAviso(textoGuardada)
+                            }
+                        } catch (e: CancellationException) {
+                            throw e
+                        } catch (e: Exception) {
+                            mostrarError(textoNoGuardada)
+                        }
+                    }
+                },
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
                 Text(stringResource(R.string.guardar_configuracion))
             }
-            FilledTonalButton(
-                onClick = { mostrarAviso(mensajePrueba) },
-                modifier = Modifier.heightIn(min = 48.dp)
-            ) {
-                Text(stringResource(R.string.probar_aviso))
+        }
+
+        Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            Text(
+                text = stringResource(R.string.configuracion_notificaciones_titulo),
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.Medium,
+                color = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.semantics { heading() }
+            )
+            Text(
+                text = stringResource(
+                    if (notificacionesHabilitadas) {
+                        R.string.notificaciones_permitidas
+                    } else {
+                        R.string.notificaciones_no_permitidas
+                    }
+                ),
+                style = MaterialTheme.typography.bodyLarge,
+                color = MaterialTheme.colorScheme.onSurface
+            )
+            if (mostrarBotonPermiso) {
+                Button(
+                    onClick = { lanzadorPermiso.launch(Manifest.permission.POST_NOTIFICATIONS) },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text(stringResource(R.string.permitir_notificaciones))
+                }
             }
             OutlinedButton(
-                onClick = { mostrarError(mensajeSinConexion) },
+                onClick = {
+                    val intencion = Intent(Settings.ACTION_APP_NOTIFICATION_SETTINGS)
+                        .putExtra(Settings.EXTRA_APP_PACKAGE, contexto.packageName)
+                    lanzadorAjustes.launch(intencion)
+                },
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text(stringResource(R.string.sin_conexion))
+                Text(stringResource(R.string.abrir_ajustes_notificaciones))
             }
         }
-
-        Column {
-            val estadoDetalles = stringResource(if (detallesAbiertos) R.string.detalles_desplegado else R.string.detalles_contraido)
-            Row(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = 48.dp)
-                    .clickable { detallesAbiertos = !detallesAbiertos }
-                    .semantics(mergeDescendants = true) {
-                        role = Role.Button
-                        stateDescription = estadoDetalles
-                    },
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = stringResource(R.string.detalles),
-                    style = MaterialTheme.typography.labelLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.weight(1f))
-                Text(
-                    text = stringResource(if (detallesAbiertos) R.string.simbolo_desplegado else R.string.simbolo_contraido),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.clearAndSetSemantics {}
-                )
-            }
-            if (detallesAbiertos) {
-                Text(
-                    text = stringResource(R.string.detalles_datos_adicionales),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.padding(top = 8.dp)
-                )
-            }
-        }
-
-        MenuMasOpciones(mostrarAviso)
     }
 }
 
-@Composable
-private fun ComboDepartamento(valor: String, alElegir: (String) -> Unit) {
-    var abierto by rememberSaveable { mutableStateOf(false) }
-    val focoCombo = remember { FocusRequester() }
-    val descripcionDepartamento = stringResource(R.string.departamento_valor, valor)
-    Column(
-        modifier = Modifier
-            .fillMaxWidth()
-            .focusRequester(focoCombo)
-            .focusable()
-            .clickable { abierto = true }
-            .semantics(mergeDescendants = true) {
-                role = Role.DropdownList
-                contentDescription = descripcionDepartamento
-            },
-        verticalArrangement = Arrangement.spacedBy(8.dp)
+private fun estanHabilitadasLasNotificaciones(contexto: Context): Boolean {
+    if (!NotificationManagerCompat.from(contexto).areNotificationsEnabled()) {
+        return false
+    }
+    if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU &&
+        ContextCompat.checkSelfPermission(
+            contexto,
+            Manifest.permission.POST_NOTIFICATIONS
+        ) != PackageManager.PERMISSION_GRANTED
     ) {
-        Text(
-            text = stringResource(R.string.departamento),
-            style = MaterialTheme.typography.labelLarge,
-            color = MaterialTheme.colorScheme.onSurfaceVariant
-        )
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .heightIn(min = 56.dp)
-                .border(1.dp, MaterialTheme.colorScheme.outline, RoundedCornerShape(4.dp))
-                .background(MaterialTheme.colorScheme.surface)
-                .padding(horizontal = 12.dp),
-            contentAlignment = Alignment.CenterStart
-        ) {
-            Row(
-                modifier = Modifier.fillMaxWidth(),
-                verticalAlignment = Alignment.CenterVertically
-            ) {
-                Text(
-                    text = valor,
-                    style = MaterialTheme.typography.bodyLarge,
-                    color = MaterialTheme.colorScheme.onSurface
-                )
-                Spacer(modifier = Modifier.weight(1f))
-                Text(
-                    text = stringResource(R.string.simbolo_menu_desplegable),
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = MaterialTheme.colorScheme.onSurfaceVariant,
-                    modifier = Modifier.clearAndSetSemantics {}
-                )
-            }
-            DropdownMenu(
-                expanded = abierto,
-                onDismissRequest = {
-                    abierto = false
-                    focoCombo.requestFocus()
-                }
-            ) {
-                LugaresParaguay.todos.forEach { opcion ->
-                    DropdownMenuItem(
-                        text = { Text(opcion) },
-                        onClick = {
-                            abierto = false
-                            alElegir(opcion)
-                            focoCombo.requestFocus()
-                        },
-                        modifier = Modifier.heightIn(min = 48.dp)
-                    )
-                }
-            }
-        }
+        return false
     }
-}
-
-@Composable
-private fun MenuMasOpciones(mostrarAviso: (String) -> Unit) {
-    var abierto by rememberSaveable { mutableStateOf(false) }
-    val focoBoton = remember { FocusRequester() }
-    Box {
-        Button(
-            onClick = { abierto = true },
-            modifier = Modifier.heightIn(min = 48.dp).focusRequester(focoBoton)
-        ) {
-            Text(stringResource(R.string.mas_opciones))
-        }
-        DropdownMenu(
-            expanded = abierto,
-            onDismissRequest = {
-                abierto = false
-                focoBoton.requestFocus()
-            }
-        ) {
-            listOf(R.string.opcion_restablecer_configuracion, R.string.opcion_copiar_configuracion, R.string.opcion_acerca_de_esta_prueba).forEach { opcionRes ->
-                val textoOpcion = stringResource(opcionRes)
-                val mensajeAccion = stringResource(R.string.accion_de_prueba, textoOpcion)
-                DropdownMenuItem(
-                    text = { Text(textoOpcion) },
-                    onClick = {
-                        abierto = false
-                        mostrarAviso(mensajeAccion)
-                        focoBoton.requestFocus()
-                    },
-                    modifier = Modifier.heightIn(min = 48.dp)
-                )
-            }
-        }
-    }
+    return true
 }

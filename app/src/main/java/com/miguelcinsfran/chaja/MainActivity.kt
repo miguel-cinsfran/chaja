@@ -9,7 +9,7 @@ class MainActivity : ComponentActivity() {
         super.onCreate(savedInstanceState)
         setContent {
             ChajaTheme {
-                PantallaPrincipal()
+                PantallaPrincipal((application as ChajaApp).contenedor)
             }
         }
     }
