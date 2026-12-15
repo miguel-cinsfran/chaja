@@ -12,7 +12,7 @@ import java.time.Instant
 class SeleccionAvisosTest {
 
     @Test
-    fun soloDevuelveLosNuevosDeLasClavesNuevasConElDepartamentoElegidoYConservaElOrden() {
+    fun soloDevuelveLosNuevosSinNotificarConElDepartamentoElegidoYConservaElOrden() {
         val nuevoCentral = aviso("clave-central", EstadoAviso.NUEVO, listOf("Central"))
         val actualizadoCentral = aviso("clave-actualizado", EstadoAviso.ACTUALIZADO, listOf("Central"))
         val nuevoSinClaveNueva = aviso("clave-no-nueva", EstadoAviso.NUEVO, listOf("Central"))
@@ -40,8 +40,40 @@ class SeleccionAvisosTest {
 
         val seleccion = SeleccionAvisos.nuevosParaDepartamentos(resultado, setOf("Central", "Amambay"))
 
-        assertEquals(listOf(nuevoCentral, nuevoAmambay), seleccion)
+        assertEquals(listOf(nuevoCentral, nuevoSinClaveNueva, nuevoAmambay), seleccion)
         assertEquals(avisosAntes, resultado.avisos)
+    }
+
+    @Test
+    fun nuevoSinNotificarFueraDeClavesNuevasSeSelecciona() {
+        val nuevo = aviso("clave-no-nueva", EstadoAviso.NUEVO, listOf("Central"))
+        val resultado = ResultadoConciliacion(
+            avisos = listOf(nuevo),
+            clavesNuevas = emptyList()
+        )
+
+        val seleccion = SeleccionAvisos.nuevosParaDepartamentos(resultado, setOf("Central"))
+
+        assertEquals(listOf(nuevo), seleccion)
+    }
+
+    @Test
+    fun nuevoYaNotificadoEnClavesNuevasNoSeSelecciona() {
+        val notificado =
+            aviso(
+                "clave-notificada",
+                EstadoAviso.NUEVO,
+                listOf("Central"),
+                ultimaVezNotificado = Instant.parse("2026-12-15T15:00:00Z")
+            )
+        val resultado = ResultadoConciliacion(
+            avisos = listOf(notificado),
+            clavesNuevas = listOf(notificado.clave)
+        )
+
+        val seleccion = SeleccionAvisos.nuevosParaDepartamentos(resultado, setOf("Central"))
+
+        assertTrue(seleccion.isEmpty())
     }
 
     @Test
@@ -99,7 +131,12 @@ class SeleccionAvisosTest {
         assertTrue(seleccion.isEmpty())
     }
 
-    private fun aviso(clave: String, estado: EstadoAviso, departamentos: List<String>): Aviso {
+    private fun aviso(
+        clave: String,
+        estado: EstadoAviso,
+        departamentos: List<String>,
+        ultimaVezNotificado: Instant? = null
+    ): Aviso {
         val fechaEmision = Instant.parse("2026-12-15T13:34:07Z")
         val ahora = Instant.parse("2026-12-15T14:00:00Z")
         return Aviso(
@@ -115,7 +152,7 @@ class SeleccionAvisosTest {
             huella = "sha256:$clave",
             primeraVezVisto = ahora,
             ultimaVezVisto = ahora,
-            ultimaVezNotificado = null,
+            ultimaVezNotificado = ultimaVezNotificado,
             vigenciaInicio = fechaEmision,
             vigenciaFin = if (estado == EstadoAviso.FINALIZADO) ahora else null
         )

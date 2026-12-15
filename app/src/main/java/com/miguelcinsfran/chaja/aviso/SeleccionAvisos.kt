@@ -10,10 +10,9 @@ object SeleccionAvisos {
         resultado: ResultadoConciliacion,
         departamentosElegidos: Set<String>
     ): List<Aviso> {
-        val clavesNuevas = resultado.clavesNuevas.toSet()
         return resultado.avisos.filter { aviso ->
-            aviso.clave in clavesNuevas &&
-                aviso.estado == EstadoAviso.NUEVO &&
+            aviso.estado == EstadoAviso.NUEVO &&
+                aviso.ultimaVezNotificado == null &&
                 aviso.departamentos.any { it in departamentosElegidos }
         }
     }

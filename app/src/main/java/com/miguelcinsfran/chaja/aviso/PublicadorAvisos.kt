@@ -18,9 +18,9 @@ import java.time.Instant
 class PublicadorAvisos(
     private val contexto: Context,
     private val repositorio: RepositorioAvisos
-) {
+) : Notificador {
 
-    suspend fun publicar(avisos: List<Aviso>, ahora: Instant = Instant.now()): Int {
+    override suspend fun publicar(avisos: List<Aviso>, ahora: Instant): Int {
         val nuevos = avisos.filter { it.estado == EstadoAviso.NUEVO }
         if (nuevos.isEmpty()) return 0
 
