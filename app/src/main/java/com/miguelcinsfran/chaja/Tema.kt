@@ -24,46 +24,50 @@ object Paleta {
     const val ContornoVariante: ULong = 0xFFC8D5D0u
 }
 
+// Color(ULong) es el constructor empaquetado de Compose, que lee el espacio
+// de color de los bits altos; la paleta guarda ARGB, así que se pasa a Long.
+private fun colorArgb(argb: ULong): Color = Color(argb.toLong())
+
 @Composable
 fun ChajaTheme(content: @Composable () -> Unit) {
     // Esquema claro fijo, sin color dinámico. Los roles sin valor propio en la
     // paleta toman valores derivados de ella, nunca el morado de Material por
     // defecto; el terciario queda en los mismos tonos que el primario.
     val esquema = lightColorScheme(
-        primary = Color(Paleta.Primario),
-        onPrimary = Color(Paleta.SobrePrimario),
-        primaryContainer = Color(Paleta.ContenedorSecundario),
-        onPrimaryContainer = Color(Paleta.SobreSuperficie),
-        inversePrimary = Color(Paleta.ContenedorSecundario),
-        secondary = Color(Paleta.Primario),
-        onSecondary = Color(Paleta.SobrePrimario),
-        secondaryContainer = Color(Paleta.ContenedorSecundario),
-        onSecondaryContainer = Color(Paleta.SobreContenedorSecundario),
-        tertiary = Color(Paleta.Primario),
-        onTertiary = Color(Paleta.SobrePrimario),
-        tertiaryContainer = Color(Paleta.ContenedorSecundario),
-        onTertiaryContainer = Color(Paleta.SobreSuperficie),
-        background = Color(Paleta.Fondo),
-        onBackground = Color(Paleta.SobreSuperficie),
-        surface = Color(Paleta.Superficie),
-        onSurface = Color(Paleta.SobreSuperficie),
-        surfaceVariant = Color(Paleta.Fondo),
-        onSurfaceVariant = Color(Paleta.SobreSuperficieVariante),
-        surfaceTint = Color(Paleta.Superficie),
-        inverseSurface = Color(Paleta.SobreSuperficie),
-        inverseOnSurface = Color(Paleta.Superficie),
-        error = Color(Paleta.Error),
-        onError = Color(Paleta.SobreError),
-        errorContainer = Color(Paleta.Fondo),
-        onErrorContainer = Color(Paleta.Error),
-        outline = Color(Paleta.Contorno),
-        outlineVariant = Color(Paleta.ContornoVariante),
-        scrim = Color(Paleta.SobreSuperficie),
-        surfaceContainer = Color(Paleta.Superficie),
-        surfaceContainerHigh = Color(Paleta.Fondo),
-        surfaceContainerHighest = Color(Paleta.Fondo),
-        surfaceContainerLow = Color(Paleta.Superficie),
-        surfaceContainerLowest = Color(Paleta.Superficie)
+        primary = colorArgb(Paleta.Primario),
+        onPrimary = colorArgb(Paleta.SobrePrimario),
+        primaryContainer = colorArgb(Paleta.ContenedorSecundario),
+        onPrimaryContainer = colorArgb(Paleta.SobreSuperficie),
+        inversePrimary = colorArgb(Paleta.ContenedorSecundario),
+        secondary = colorArgb(Paleta.Primario),
+        onSecondary = colorArgb(Paleta.SobrePrimario),
+        secondaryContainer = colorArgb(Paleta.ContenedorSecundario),
+        onSecondaryContainer = colorArgb(Paleta.SobreContenedorSecundario),
+        tertiary = colorArgb(Paleta.Primario),
+        onTertiary = colorArgb(Paleta.SobrePrimario),
+        tertiaryContainer = colorArgb(Paleta.ContenedorSecundario),
+        onTertiaryContainer = colorArgb(Paleta.SobreSuperficie),
+        background = colorArgb(Paleta.Fondo),
+        onBackground = colorArgb(Paleta.SobreSuperficie),
+        surface = colorArgb(Paleta.Superficie),
+        onSurface = colorArgb(Paleta.SobreSuperficie),
+        surfaceVariant = colorArgb(Paleta.Fondo),
+        onSurfaceVariant = colorArgb(Paleta.SobreSuperficieVariante),
+        surfaceTint = colorArgb(Paleta.Superficie),
+        inverseSurface = colorArgb(Paleta.SobreSuperficie),
+        inverseOnSurface = colorArgb(Paleta.Superficie),
+        error = colorArgb(Paleta.Error),
+        onError = colorArgb(Paleta.SobreError),
+        errorContainer = colorArgb(Paleta.Fondo),
+        onErrorContainer = colorArgb(Paleta.Error),
+        outline = colorArgb(Paleta.Contorno),
+        outlineVariant = colorArgb(Paleta.ContornoVariante),
+        scrim = colorArgb(Paleta.SobreSuperficie),
+        surfaceContainer = colorArgb(Paleta.Superficie),
+        surfaceContainerHigh = colorArgb(Paleta.Fondo),
+        surfaceContainerHighest = colorArgb(Paleta.Fondo),
+        surfaceContainerLow = colorArgb(Paleta.Superficie),
+        surfaceContainerLowest = colorArgb(Paleta.Superficie)
     )
 
     // Tipografía del sistema, sin fuentes descargadas: cuerpo en peso regular
