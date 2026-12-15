@@ -127,11 +127,11 @@ private fun BarraInferior(destinoActual: Destino, alElegir: (Destino) -> Unit) {
                         .semantics(mergeDescendants = true) { selected = seleccionado },
                     contentAlignment = Alignment.Center
                 ) {
-                    Row(
+                    Column(
                         modifier = Modifier
                             .background(colorFondo, RoundedCornerShape(8.dp))
-                            .padding(horizontal = 16.dp, vertical = 8.dp),
-                        verticalAlignment = Alignment.CenterVertically
+                            .padding(horizontal = 8.dp, vertical = 8.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
                         Icon(
                             painter = painterResource(destino.iconoRes),
@@ -141,9 +141,10 @@ private fun BarraInferior(destinoActual: Destino, alElegir: (Destino) -> Unit) {
                         )
                         Text(
                             text = stringResource(destino.tituloRes),
-                            style = MaterialTheme.typography.labelLarge,
+                            style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.padding(start = 8.dp)
+                            maxLines = 1,
+                            modifier = Modifier.padding(top = 2.dp)
                         )
                     }
                 }
