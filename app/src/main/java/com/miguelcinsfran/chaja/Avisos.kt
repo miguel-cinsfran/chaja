@@ -1,6 +1,7 @@
 package com.miguelcinsfran.chaja
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
@@ -31,6 +32,7 @@ import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
@@ -101,7 +103,19 @@ fun PantallaAvisos(
             .fillMaxSize()
             .padding(horizontal = 16.dp, vertical = 16.dp)
     ) {
-        EncabezadoPantalla(stringResource(R.string.titulo_avisos))
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Box(modifier = Modifier.weight(1f)) {
+                EncabezadoPantalla(stringResource(R.string.titulo_avisos))
+            }
+            Spacer(modifier = Modifier.width(8.dp))
+            MascotaChaja(
+                estado = if (revisando) EstadoMascota.Revisando else EstadoMascota.Quieta,
+                modifier = Modifier.size(96.dp)
+            )
+        }
         Text(
             text = ajustes.ultimaRevision?.let {
                 stringResource(R.string.avisos_ultima_revision, FormatoAviso.fecha(it))
