@@ -1,0 +1,12 @@
+# Artefactos de construccion: se generan solos, nunca van al repo.
+.gradle/
+build/
+app/build/
+local.properties
+*.apk
+*.aab
+*.iml
+.idea/
+captures/
+.externalNativeBuild/
+.cxx/
