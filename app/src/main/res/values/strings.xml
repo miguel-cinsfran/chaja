@@ -72,4 +72,13 @@
     <string name="notificacion_titulo">Aviso meteorológico: %1$s</string>
     <string name="notificacion_cuerpo">%1$s. %2$s %3$s</string>
     <string name="notificacion_estado_nuevo">Nuevo.</string>
+    <string name="avisos_ultima_revision">Última revisión: %1$s</string>
+    <string name="avisos_sin_revision">Todavía no se revisó.</string>
+    <string name="avisos_revisar_ahora">Revisar ahora</string>
+    <string name="avisos_revisando">Revisando avisos…</string>
+    <string name="avisos_revisado">Avisos revisados.</string>
+    <string name="avisos_error_revision">No se pudieron revisar los avisos. Revise la conexión e inténtelo de nuevo.</string>
+    <string name="avisos_vacio_titulo">Sin avisos vigentes</string>
+    <string name="avisos_sin_departamentos">No eligió departamentos. Elija al menos uno para recibir avisos.</string>
+    <string name="avisos_elegir_departamentos">Elegir departamentos</string>
 </resources>
