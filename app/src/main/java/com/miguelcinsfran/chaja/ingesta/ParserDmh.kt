@@ -28,6 +28,15 @@ object ParserDmh {
     private val formatoHora = DateTimeFormatter.ofPattern("HH:mm:ss")
     private val zonaAmericaAsuncion = ZoneId.of("America/Asuncion")
 
+    fun parsearOpcional(html: String): AvisoDmh? {
+        // El texto del cuerpo no incluye los comentarios, así que la frase de
+        // ausencia solo cuenta cuando está visible en la página.
+        if (Jsoup.parse(html).body().text().contains("No hay aviso meteorológico vigente.")) {
+            return null
+        }
+        return parsear(html)
+    }
+
     fun parsear(html: String): AvisoDmh {
         if (html.isBlank()) {
             throw ErrorFormatoDmh("La página de avisos está vacía.")

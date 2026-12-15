@@ -19,7 +19,7 @@ sealed interface ResultadoSincronizacion {
 class Sincronizador(
     private val repositorioAvisos: RepositorioAvisos,
     private val repositorioAjustes: RepositorioAjustes,
-    private val obtenerAviso: suspend () -> AvisoDmh = { FuenteDmh.obtener() }
+    private val obtenerAviso: suspend () -> AvisoDmh? = { FuenteDmh.obtener() }
 ) {
 
     suspend fun sincronizar(ahora: Instant = Instant.now()): ResultadoSincronizacion {
@@ -32,7 +32,10 @@ class Sincronizador(
             repositorioAjustes.registrarRevision(ahora, error = "formato")
             return ResultadoSincronizacion.Error("formato", e)
         }
-        val conciliacion = repositorioAvisos.sincronizar(listOf(aviso), ahora)
+        val conciliacion = repositorioAvisos.sincronizar(
+            if (aviso == null) emptyList() else listOf(aviso),
+            ahora
+        )
         repositorioAjustes.registrarRevision(ahora, error = null)
         return ResultadoSincronizacion.Exito(conciliacion)
     }

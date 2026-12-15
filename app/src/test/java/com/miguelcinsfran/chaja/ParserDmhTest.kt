@@ -3,6 +3,7 @@ package com.miguelcinsfran.chaja
 import com.miguelcinsfran.chaja.ingesta.ErrorFormatoDmh
 import com.miguelcinsfran.chaja.ingesta.ParserDmh
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.time.Instant
@@ -26,6 +27,39 @@ class ParserDmhTest {
             "Celdas de tormentas continúan afectando a la zona de cobertura, por lo que es probable que se generen fenómenos de tiempo severo de forma puntual el resto de la mañana de hoy, martes 15.",
             aviso.texto
         )
+    }
+
+    @Test
+    fun parsearOpcionalConLaMuestraVigenteDevuelveElMismoAvisoQueParsear() {
+        val html = javaClass.getResourceAsStream("/dmh/avisos-2026-12-15.html")!!.readBytes().toString(Charsets.UTF_8)
+
+        val aviso = ParserDmh.parsearOpcional(html)
+
+        assertEquals(ParserDmh.parsear(html), aviso)
+    }
+
+    @Test
+    fun parsearOpcionalSinAvisoVigenteDevuelveNull() {
+        val html = javaClass.getResourceAsStream("/dmh/avisos-sin-vigencia-2026-12-15.html")!!.readBytes()
+            .toString(Charsets.UTF_8)
+
+        assertNull(ParserDmh.parsearOpcional(html))
+    }
+
+    @Test
+    fun parsearOpcionalConHtmlVacioLanzaErrorFormatoDmh() {
+        assertThrows(ErrorFormatoDmh::class.java) {
+            ParserDmh.parsearOpcional("")
+        }
+    }
+
+    @Test
+    fun fraseDeAusenciaSoloEnUnComentarioNoCuentaComoAusencia() {
+        assertThrows(ErrorFormatoDmh::class.java) {
+            ParserDmh.parsearOpcional(
+                "<html><body><!-- No hay aviso meteorológico vigente. --><p>Hola mundo.</p></body></html>"
+            )
+        }
     }
 
     @Test

@@ -232,7 +232,47 @@ class SincronizadorTest {
         assertNull(ajustes.ultimoError)
     }
 
-    private fun crearSincronizador(obtenerAviso: suspend () -> AvisoDmh): Sincronizador {
+    @Test
+    fun sinAvisoVigenteConUnActivoPrevioLoFinalizaRegistraLaRevisionSinErrorYDevuelveExito() = runBlocking {
+        val aviso = avisoMuestra()
+        val ahora1 = Instant.parse("2026-12-15T14:00:00Z")
+        crearSincronizador { aviso }.sincronizar(ahora1)
+        assertEquals(EstadoAviso.NUEVO, repositorioAvisos.todos().single().estado)
+        val ahora2 = Instant.parse("2026-12-15T15:00:00Z")
+
+        val resultado = crearSincronizador { null }.sincronizar(ahora2)
+
+        assertTrue(resultado is ResultadoSincronizacion.Exito)
+        val exito = resultado as ResultadoSincronizacion.Exito
+        assertTrue(exito.conciliacion.clavesNuevas.isEmpty())
+        val todos = repositorioAvisos.todos()
+        assertEquals(1, todos.size)
+        assertEquals(EstadoAviso.FINALIZADO, todos.single().estado)
+        assertEquals(exito.conciliacion.avisos, todos)
+
+        val ajustes = repositorioAjustes.leer()
+        assertEquals(ahora2, ajustes.ultimaRevision)
+        assertNull(ajustes.ultimoError)
+    }
+
+    @Test
+    fun sinAvisoVigenteYSinPreviosDejaLaBaseVaciaRegistraLaRevisionSinErrorYDevuelveExito() = runBlocking {
+        val ahora = Instant.parse("2026-12-15T14:00:00Z")
+
+        val resultado = crearSincronizador { null }.sincronizar(ahora)
+
+        assertTrue(resultado is ResultadoSincronizacion.Exito)
+        val exito = resultado as ResultadoSincronizacion.Exito
+        assertTrue(exito.conciliacion.clavesNuevas.isEmpty())
+        assertTrue(exito.conciliacion.avisos.isEmpty())
+        assertTrue(repositorioAvisos.todos().isEmpty())
+
+        val ajustes = repositorioAjustes.leer()
+        assertEquals(ahora, ajustes.ultimaRevision)
+        assertNull(ajustes.ultimoError)
+    }
+
+    private fun crearSincronizador(obtenerAviso: suspend () -> AvisoDmh?): Sincronizador {
         return Sincronizador(repositorioAvisos, repositorioAjustes, obtenerAviso)
     }
 

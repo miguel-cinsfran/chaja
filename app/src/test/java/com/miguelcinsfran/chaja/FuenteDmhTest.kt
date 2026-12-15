@@ -4,6 +4,7 @@ import com.miguelcinsfran.chaja.ingesta.AvisoDmh
 import com.miguelcinsfran.chaja.ingesta.ErrorFormatoDmh
 import com.miguelcinsfran.chaja.ingesta.FuenteDmh
 import org.junit.Assert.assertEquals
+import org.junit.Assert.assertNull
 import org.junit.Assert.assertThrows
 import org.junit.Test
 import java.time.Instant
@@ -31,6 +32,24 @@ class FuenteDmhTest {
             "Celdas de tormentas continúan afectando a la zona de cobertura, por lo que es probable que se generen fenómenos de tiempo severo de forma puntual el resto de la mañana de hoy, martes 15.",
             aviso.texto
         )
+    }
+
+    @Test
+    fun obtenerSinAvisoVigentePropagaNull() {
+        val muestra = javaClass.getResourceAsStream("/dmh/avisos-sin-vigencia-2026-12-15.html")!!.readBytes()
+
+        var avisoRef: AvisoDmh? = AvisoDmh(
+            fenomeno = "Sentinela.",
+            fechaEmision = Instant.parse("2026-12-15T13:34:07Z"),
+            zonaCobertura = "Norte.",
+            departamentos = listOf("Central"),
+            texto = "Texto."
+        )
+        conServidorLocal(muestra) { url, _ ->
+            avisoRef = FuenteDmh.obtener(url)
+        }
+
+        assertNull(avisoRef)
     }
 
     @Test
