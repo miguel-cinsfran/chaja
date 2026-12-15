@@ -66,6 +66,7 @@ dependencies {
     ksp(libs.androidx.room.compiler)
 
     testImplementation(libs.junit)
+    testImplementation("org.json:json:20240303")
     testImplementation(libs.androidx.sqlite.bundled)
     testImplementation(libs.androidx.room.runtime.jvm)
     testImplementation(libs.androidx.sqlite.bundled.jvm)

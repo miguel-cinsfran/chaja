@@ -8,7 +8,7 @@ class SinTextosLiteralesTest {
 
     @Test
     fun sinLiteralesConLetrasEnControles() {
-        val archivo = buscarControles()
+        val archivo = buscarArchivo("Controles.kt")
         val ofensores = literalesConLetras(archivo.readText(Charsets.UTF_8))
         assertTrue(
             "Controles.kt tiene literales de texto con letras en las líneas: " +
@@ -18,9 +18,21 @@ class SinTextosLiteralesTest {
         )
     }
 
-    private fun buscarControles(): File {
-        val desdeRaiz = "app/src/main/java/com/miguelcinsfran/chaja/Controles.kt"
-        val desdeApp = "src/main/java/com/miguelcinsfran/chaja/Controles.kt"
+    @Test
+    fun sinLiteralesConLetrasEnConfiguracion() {
+        val archivo = buscarArchivo("Configuracion.kt")
+        val ofensores = literalesConLetras(archivo.readText(Charsets.UTF_8))
+        assertTrue(
+            "Configuracion.kt tiene literales de texto con letras en las líneas: " +
+                ofensores.joinToString(", ") { it.first.toString() } +
+                ". Deben estar en strings.xml y leerse con stringResource.",
+            ofensores.isEmpty()
+        )
+    }
+
+    private fun buscarArchivo(nombre: String): File {
+        val desdeRaiz = "app/src/main/java/com/miguelcinsfran/chaja/$nombre"
+        val desdeApp = "src/main/java/com/miguelcinsfran/chaja/$nombre"
         var directorio: File? = File(System.getProperty("user.dir")).canonicalFile
         while (directorio != null) {
             val porRaiz = File(directorio, desdeRaiz)
@@ -34,7 +46,7 @@ class SinTextosLiteralesTest {
             directorio = directorio.parentFile
         }
         throw AssertionError(
-            "No se encontró Controles.kt buscando hacia arriba desde ${System.getProperty("user.dir")}."
+            "No se encontró $nombre buscando hacia arriba desde ${System.getProperty("user.dir")}."
         )
     }
 
