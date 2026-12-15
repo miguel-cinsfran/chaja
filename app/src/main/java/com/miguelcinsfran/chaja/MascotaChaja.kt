@@ -1,13 +1,5 @@
 package com.miguelcinsfran.chaja
 
-import android.content.Context
-import android.provider.Settings
-import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
@@ -17,41 +9,34 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
-import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import androidx.lifecycle.compose.LocalLifecycleOwner
-import kotlinx.coroutines.delay
+import kotlin.math.PI
+import kotlin.math.cos
+import kotlin.math.exp
+import kotlin.math.sin
 
 enum class EstadoMascota {
     Quieta,
     Revisando
 }
 
-private val intervalosParpadeo = listOf(4200, 5200, 3900, 4800)
-
-private fun animacionesDelSistemaActivas(contexto: Context): Boolean =
-    Settings.Global.getFloat(
-        contexto.contentResolver,
-        Settings.Global.ANIMATOR_DURATION_SCALE,
-        1f
-    ) != 0f
+private val intervalosParpadeo = listOf(3800, 4800, 4200, 5200)
 
 @Composable
 fun MascotaChaja(estado: EstadoMascota, modifier: Modifier = Modifier) {
-    val contexto = LocalContext.current
-    var animacionesActivas by remember {
-        mutableStateOf(animacionesDelSistemaActivas(contexto))
-    }
     val propietarioVida = LocalLifecycleOwner.current
     var enPrimerPlano by remember {
         mutableStateOf(
@@ -59,60 +44,68 @@ fun MascotaChaja(estado: EstadoMascota, modifier: Modifier = Modifier) {
         )
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
-        animacionesActivas = animacionesDelSistemaActivas(contexto)
         enPrimerPlano = true
     }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
         enPrimerPlano = false
     }
-    val puedeAnimar = enPrimerPlano && animacionesActivas
+    val estadoActual by rememberUpdatedState(estado)
+    var escala by remember { mutableStateOf(1f) }
+    var balanceo by remember { mutableStateOf(0f) }
+    var inclinacion by remember { mutableStateOf(0f) }
     var parpadeando by remember { mutableStateOf(false) }
-    LaunchedEffect(puedeAnimar) {
-        if (!puedeAnimar) {
+    // El tiempo de los fotogramas no depende de las animaciones del sistema,
+    // por eso la mascota se mueve aunque estén apagadas en el teléfono.
+    LaunchedEffect(enPrimerPlano) {
+        if (!enPrimerPlano) {
             parpadeando = false
+            escala = 1f
+            balanceo = 0f
+            inclinacion = 0f
             return@LaunchedEffect
         }
-        var indice = 0
+        var inicioNanos: Long? = null
+        var ultimoNanos: Long? = null
+        var indiceParpadeo = 0
+        var proximoParpadeoMs = intervalosParpadeo[0].toDouble()
+        var finParpadeoMs = 0.0
         while (true) {
-            delay(intervalosParpadeo[indice % intervalosParpadeo.size].toLong())
-            parpadeando = true
-            delay(140)
-            parpadeando = false
-            indice++
+            withFrameNanos { ahoraNanos ->
+                if (inicioNanos == null) {
+                    inicioNanos = ahoraNanos
+                    ultimoNanos = ahoraNanos
+                }
+                val dtMs = (ahoraNanos - (ultimoNanos ?: ahoraNanos)) / 1_000_000.0
+                ultimoNanos = ahoraNanos
+                val transcurridoMs =
+                    (ahoraNanos - (inicioNanos ?: ahoraNanos)) / 1_000_000.0
+
+                val respiracion =
+                    (1.0 - cos(2.0 * PI * transcurridoMs / 3200.0)) / 2.0
+                escala = 1f + 0.025f * respiracion.toFloat()
+                balanceo = (2.0 * sin(2.0 * PI * transcurridoMs / 4600.0)).toFloat()
+
+                val objetivo = if (estadoActual == EstadoMascota.Revisando) -3f else 0f
+                val factor = (1.0 - exp(-dtMs / 100.0)).toFloat()
+                inclinacion += (objetivo - inclinacion) * factor
+
+                if (!parpadeando && transcurridoMs >= proximoParpadeoMs) {
+                    parpadeando = true
+                    finParpadeoMs = transcurridoMs + 160.0
+                } else if (parpadeando && transcurridoMs >= finParpadeoMs) {
+                    parpadeando = false
+                    indiceParpadeo++
+                    proximoParpadeoMs = transcurridoMs +
+                        intervalosParpadeo[indiceParpadeo % intervalosParpadeo.size]
+                }
+            }
         }
     }
-    val inclinacion by animateFloatAsState(
-        targetValue = if (puedeAnimar && estado == EstadoMascota.Revisando) -2.5f else 0f,
-        animationSpec = tween(300)
-    )
-    if (puedeAnimar) {
-        MascotaAnimada(modifier, inclinacion, parpadeando)
+    if (enPrimerPlano) {
+        DibujoMascota(modifier, escala, balanceo + inclinacion, parpadeando)
     } else {
-        DibujoMascota(modifier, 1f, inclinacion, false)
+        DibujoMascota(modifier, 1f, 0f, false)
     }
-}
-
-@Composable
-private fun MascotaAnimada(modifier: Modifier, inclinacion: Float, parpadeando: Boolean) {
-    val transicion = rememberInfiniteTransition()
-    // Cada tramo dura la mitad porque el ciclo ida y vuelta suma ambos.
-    val escala by transicion.animateFloat(
-        initialValue = 1f,
-        targetValue = 1.018f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(1600),
-            repeatMode = RepeatMode.Reverse
-        )
-    )
-    val balanceo by transicion.animateFloat(
-        initialValue = -1.2f,
-        targetValue = 1.2f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(2300),
-            repeatMode = RepeatMode.Reverse
-        )
-    )
-    DibujoMascota(modifier, escala, balanceo + inclinacion, parpadeando)
 }
 
 @Composable
@@ -139,8 +132,8 @@ private fun DibujoMascota(
         )
         if (parpadeando) {
             Canvas(modifier = Modifier.fillMaxSize()) {
-                val ancho = size.width * 0.022f
-                val alto = size.height * 0.010f
+                val ancho = size.width * 0.024f
+                val alto = size.height * 0.012f
                 drawOval(
                     color = Color(0xFF5F5E59),
                     topLeft = Offset(
