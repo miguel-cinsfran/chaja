@@ -131,9 +131,9 @@ fun PantallaAvisos(
                 .padding(top = 16.dp)
                 .heightIn(min = 48.dp)
         ) {
-            Icon(
+            IconoGirando(
                 painter = painterResource(R.drawable.ic_revisar),
-                contentDescription = null,
+                activo = revisando,
                 tint = LocalContentColor.current,
                 modifier = Modifier.size(24.dp)
             )
@@ -242,7 +242,16 @@ fun PantallaAvisos(
                         onClick = alIrAConfiguracion,
                         modifier = Modifier.heightIn(min = 48.dp)
                     ) {
-                        Text(stringResource(R.string.avisos_elegir_departamentos))
+                        Icon(
+                            painter = painterResource(R.drawable.ic_departamentos),
+                            contentDescription = null,
+                            tint = LocalContentColor.current,
+                            modifier = Modifier.size(24.dp)
+                        )
+                        Text(
+                            text = stringResource(R.string.avisos_elegir_departamentos),
+                            modifier = Modifier.padding(start = 8.dp)
+                        )
                     }
                 }
             }
@@ -276,12 +285,21 @@ private fun FilaAviso(aviso: Aviso) {
     Row(
         modifier = Modifier.fillMaxWidth().padding(vertical = 12.dp)
     ) {
-        Icon(
-            painter = painterResource(iconoEstado),
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onSurface,
-            modifier = Modifier.size(24.dp)
-        )
+        if (aviso.estado == EstadoAviso.NUEVO) {
+            IconoPulso(
+                painter = painterResource(iconoEstado),
+                disparador = aviso.clave.takeIf { aviso.estado == EstadoAviso.NUEVO },
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(24.dp)
+            )
+        } else {
+            Icon(
+                painter = painterResource(iconoEstado),
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurface,
+                modifier = Modifier.size(24.dp)
+            )
+        }
         Spacer(modifier = Modifier.width(12.dp))
         Column(
             modifier = Modifier.weight(1f),

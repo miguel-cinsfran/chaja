@@ -32,6 +32,7 @@ import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
+import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
@@ -84,6 +85,9 @@ fun PantallaConfiguracion(
     var ubicacionEnCurso by remember { mutableStateOf(false) }
     var dialogoAbierto by remember { mutableStateOf(false) }
     var dialogoEstabaAbierto by remember { mutableStateOf(false) }
+    var pulsosGuardar by remember { mutableStateOf<Int?>(null) }
+    var pulsosUbicacion by remember { mutableStateOf<Int?>(null) }
+    var anillarNotificaciones by remember { mutableStateOf(false) }
     val focoControl = remember { FocusRequester() }
     LaunchedEffect(dialogoAbierto) {
         if (dialogoAbierto) {
@@ -227,7 +231,13 @@ fun PantallaConfiguracion(
                     .heightIn(min = 48.dp)
                     .focusRequester(focoControl)
             ) {
-                Column(modifier = Modifier.fillMaxWidth()) {
+                Icon(
+                    painter = painterResource(R.drawable.ic_departamentos),
+                    contentDescription = null,
+                    tint = LocalContentColor.current,
+                    modifier = Modifier.size(24.dp)
+                )
+                Column(modifier = Modifier.weight(1f).padding(start = 8.dp)) {
                     Text(
                         text = stringResource(R.string.abrir_departamentos),
                         style = MaterialTheme.typography.labelLarge
@@ -240,6 +250,7 @@ fun PantallaConfiguracion(
             }
             OutlinedButton(
                 onClick = {
+                    pulsosUbicacion = (pulsosUbicacion ?: 0) + 1
                     if (ContextCompat.checkSelfPermission(
                             contexto,
                             Manifest.permission.ACCESS_COARSE_LOCATION
@@ -253,11 +264,12 @@ fun PantallaConfiguracion(
                 enabled = !ubicacionEnCurso,
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Icon(
+                IconoPulso(
                     painter = painterResource(R.drawable.ic_ubicacion),
-                    contentDescription = null,
+                    disparador = pulsosUbicacion,
                     tint = LocalContentColor.current,
-                    modifier = Modifier.size(24.dp)
+                    modifier = Modifier.size(24.dp),
+                    duracionMs = 350
                 )
                 Text(
                     text = stringResource(R.string.usar_ubicacion),
@@ -303,6 +315,7 @@ fun PantallaConfiguracion(
                             contenedor.repositorioAjustes.guardarDepartamentos(seleccionados)
                             contenedor.repositorioAjustes.guardarIntervalo(intervaloSeleccionado)
                             ProgramacionTrabajo.programar(contexto, intervaloSeleccionado, actualizar = true)
+                            pulsosGuardar = (pulsosGuardar ?: 0) + 1
                             if (seleccionados.isEmpty()) {
                                 mostrarAviso(textoSinDepartamentos)
                             } else {
@@ -317,9 +330,9 @@ fun PantallaConfiguracion(
                 },
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Icon(
+                IconoPulso(
                     painter = painterResource(R.drawable.ic_guardar),
-                    contentDescription = null,
+                    disparador = pulsosGuardar,
                     tint = LocalContentColor.current,
                     modifier = Modifier.size(24.dp)
                 )
@@ -359,10 +372,32 @@ fun PantallaConfiguracion(
             )
             if (mostrarBotonPermiso) {
                 Button(
-                    onClick = { lanzadorPermiso.launch(Manifest.permission.POST_NOTIFICATIONS) },
+                    onClick = {
+                        anillarNotificaciones = true
+                        lanzadorPermiso.launch(Manifest.permission.POST_NOTIFICATIONS)
+                    },
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {
-                    Text(stringResource(R.string.permitir_notificaciones))
+                    if (anillarNotificaciones) {
+                        IconoAnillando(
+                            painter = painterResource(R.drawable.ic_notificaciones),
+                            activo = true,
+                            alTerminar = { anillarNotificaciones = false },
+                            tint = LocalContentColor.current,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    } else {
+                        Icon(
+                            painter = painterResource(R.drawable.ic_notificaciones),
+                            contentDescription = null,
+                            tint = LocalContentColor.current,
+                            modifier = Modifier.size(24.dp)
+                        )
+                    }
+                    Text(
+                        text = stringResource(R.string.permitir_notificaciones),
+                        modifier = Modifier.padding(start = 8.dp)
+                    )
                 }
             }
             OutlinedButton(
@@ -373,7 +408,16 @@ fun PantallaConfiguracion(
                 },
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text(stringResource(R.string.abrir_ajustes_notificaciones))
+                Icon(
+                    painter = painterResource(R.drawable.ic_notificaciones),
+                    contentDescription = null,
+                    tint = LocalContentColor.current,
+                    modifier = Modifier.size(24.dp)
+                )
+                Text(
+                    text = stringResource(R.string.abrir_ajustes_notificaciones),
+                    modifier = Modifier.padding(start = 8.dp)
+                )
             }
         }
     }
@@ -417,7 +461,7 @@ fun PantallaConfiguracion(
                 }
             },
             confirmButton = {
-                Button(
+                TextButton(
                     onClick = { dialogoAbierto = false },
                     modifier = Modifier.heightIn(min = 48.dp)
                 ) {

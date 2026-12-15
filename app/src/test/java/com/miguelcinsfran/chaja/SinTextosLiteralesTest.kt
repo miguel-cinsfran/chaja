@@ -43,6 +43,18 @@ class SinTextosLiteralesTest {
     }
 
     @Test
+    fun sinLiteralesConLetrasEnIconosAnimados() {
+        val archivo = buscarArchivo("IconosAnimados.kt")
+        val ofensores = literalesConLetras(archivo.readText(Charsets.UTF_8))
+        assertTrue(
+            "IconosAnimados.kt tiene literales de texto con letras en las líneas: " +
+                ofensores.joinToString(", ") { it.first.toString() } +
+                ". Deben estar en strings.xml y leerse con stringResource.",
+            ofensores.isEmpty()
+        )
+    }
+
+    @Test
     fun sinLiteralesConLetrasEnMascotaChaja() {
         val archivo = buscarArchivo("MascotaChaja.kt")
         val ofensores = literalesConLetras(archivo.readText(Charsets.UTF_8))

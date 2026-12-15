@@ -24,6 +24,7 @@ import androidx.compose.material3.SnackbarHostState
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
@@ -44,6 +45,7 @@ import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import com.miguelcinsfran.chaja.registro.EstadoAviso
 import kotlinx.coroutines.launch
 
 enum class Destino(val tituloRes: Int, val iconoRes: Int) {
@@ -56,6 +58,18 @@ enum class Destino(val tituloRes: Int, val iconoRes: Int) {
 fun PantallaPrincipal(contenedor: Contenedor) {
     var destinoNombre by rememberSaveable { mutableStateOf(Destino.Avisos.name) }
     val destino = Destino.valueOf(destinoNombre)
+    val avisos by contenedor.repositorioAvisos.avisos.collectAsState(initial = null)
+    var anillarCampana by remember { mutableStateOf(false) }
+    var conteoNuevosAnterior by remember { mutableStateOf<Int?>(null) }
+    LaunchedEffect(avisos) {
+        val lista = avisos ?: return@LaunchedEffect
+        val conteo = lista.count { it.estado == EstadoAviso.NUEVO }
+        val anterior = conteoNuevosAnterior
+        conteoNuevosAnterior = conteo
+        if (anterior != null && conteo > anterior) {
+            anillarCampana = true
+        }
+    }
 
     // Aviso visible único: el Snackbar del Scaffold es a la vez la región
     // viva que anuncia el lector, sin nodos ocultos aparte.
@@ -77,7 +91,14 @@ fun PantallaPrincipal(contenedor: Contenedor) {
     Scaffold(
         containerColor = MaterialTheme.colorScheme.background,
         snackbarHost = { SnackbarHost(snackbarHostState) },
-        bottomBar = { BarraInferior(destinoActual = destino, alElegir = { destinoNombre = it.name }) }
+        bottomBar = {
+            BarraInferior(
+                destinoActual = destino,
+                alElegir = { destinoNombre = it.name },
+                anillarCampana = anillarCampana,
+                alTerminarCampana = { anillarCampana = false }
+            )
+        }
     ) { paddingInterno ->
         Box(modifier = Modifier.fillMaxSize().padding(paddingInterno)) {
             when (destino) {
@@ -95,7 +116,13 @@ fun PantallaPrincipal(contenedor: Contenedor) {
 }
 
 @Composable
-private fun BarraInferior(destinoActual: Destino, alElegir: (Destino) -> Unit) {
+private fun BarraInferior(
+    destinoActual: Destino,
+    alElegir: (Destino) -> Unit,
+    anillarCampana: Boolean,
+    alTerminarCampana: () -> Unit
+) {
+    var pulsosConfiguracion by remember { mutableStateOf<Int?>(null) }
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -123,7 +150,16 @@ private fun BarraInferior(destinoActual: Destino, alElegir: (Destino) -> Unit) {
                     modifier = Modifier
                         .weight(1f)
                         .heightIn(min = 48.dp)
-                        .selectable(selected = seleccionado, onClick = { alElegir(destino) }, role = Role.Tab)
+                        .selectable(
+                            selected = seleccionado,
+                            onClick = {
+                                if (destino == Destino.Configuracion) {
+                                    pulsosConfiguracion = (pulsosConfiguracion ?: 0) + 1
+                                }
+                                alElegir(destino)
+                            },
+                            role = Role.Tab
+                        )
                         .semantics(mergeDescendants = true) { selected = seleccionado },
                     contentAlignment = Alignment.Center
                 ) {
@@ -133,12 +169,30 @@ private fun BarraInferior(destinoActual: Destino, alElegir: (Destino) -> Unit) {
                             .padding(horizontal = 8.dp, vertical = 8.dp),
                         horizontalAlignment = Alignment.CenterHorizontally
                     ) {
-                        Icon(
-                            painter = painterResource(destino.iconoRes),
-                            contentDescription = null,
-                            tint = MaterialTheme.colorScheme.onSurface,
-                            modifier = Modifier.size(24.dp)
-                        )
+                        if (destino == Destino.Avisos && anillarCampana) {
+                            IconoAnillando(
+                                painter = painterResource(destino.iconoRes),
+                                activo = true,
+                                alTerminar = alTerminarCampana,
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        } else if (destino == Destino.Configuracion) {
+                            IconoPulso(
+                                painter = painterResource(destino.iconoRes),
+                                disparador = pulsosConfiguracion,
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(24.dp),
+                                duracionMs = 350
+                            )
+                        } else {
+                            Icon(
+                                painter = painterResource(destino.iconoRes),
+                                contentDescription = null,
+                                tint = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.size(24.dp)
+                            )
+                        }
                         Text(
                             text = stringResource(destino.tituloRes),
                             style = MaterialTheme.typography.labelMedium,

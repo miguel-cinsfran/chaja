@@ -1,0 +1,148 @@
+package com.miguelcinsfran.chaja
+
+import androidx.compose.material3.Icon
+import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
+import androidx.compose.ui.Modifier
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.graphics.painter.Painter
+import kotlin.math.PI
+import kotlin.math.sin
+
+@Composable
+fun IconoAnillando(
+    painter: Painter,
+    activo: Boolean,
+    alTerminar: () -> Unit,
+    modifier: Modifier = Modifier,
+    tint: Color
+) {
+    var rotacion by remember { mutableStateOf(0f) }
+    val alTerminarActual by rememberUpdatedState(alTerminar)
+    // Los fotogramas de withFrameNanos no dependen de las escalas de animación del sistema.
+    LaunchedEffect(activo) {
+        if (!activo) {
+            rotacion = 0f
+            return@LaunchedEffect
+        }
+        var inicioNanos: Long? = null
+        var terminado = false
+        while (!terminado) {
+            withFrameNanos { ahoraNanos ->
+                if (inicioNanos == null) {
+                    inicioNanos = ahoraNanos
+                }
+                val t = (((ahoraNanos - inicioNanos!!) / 1_000_000.0) / 650.0)
+                    .coerceIn(0.0, 1.0)
+                rotacion = (12.0 * sin(2.0 * PI * t * 4.0) * (1.0 - t)).toFloat()
+                if (t >= 1.0) {
+                    terminado = true
+                }
+            }
+        }
+        rotacion = 0f
+        alTerminarActual()
+    }
+    Icon(
+        painter = painter,
+        contentDescription = null,
+        tint = tint,
+        modifier = modifier.graphicsLayer {
+            rotationZ = rotacion
+            transformOrigin = TransformOrigin(0.5f, 0.15f)
+        }
+    )
+}
+
+@Composable
+fun IconoGirando(
+    painter: Painter,
+    activo: Boolean,
+    modifier: Modifier = Modifier,
+    tint: Color
+) {
+    var rotacion by remember { mutableStateOf(0f) }
+    LaunchedEffect(activo) {
+        if (!activo) {
+            rotacion = 0f
+            return@LaunchedEffect
+        }
+        var inicioNanos: Long? = null
+        while (true) {
+            withFrameNanos { ahoraNanos ->
+                if (inicioNanos == null) {
+                    inicioNanos = ahoraNanos
+                }
+                val transcurridoMs = (ahoraNanos - inicioNanos!!) / 1_000_000.0
+                rotacion = ((transcurridoMs % 1200.0) / 1200.0 * 360.0).toFloat()
+            }
+        }
+    }
+    Icon(
+        painter = painter,
+        contentDescription = null,
+        tint = tint,
+        modifier = modifier.graphicsLayer {
+            rotationZ = rotacion
+        }
+    )
+}
+
+@Composable
+fun IconoPulso(
+    painter: Painter,
+    disparador: Any?,
+    modifier: Modifier = Modifier,
+    tint: Color,
+    escalaMaxima: Float = 1.12f,
+    duracionMs: Long = 450
+) {
+    var escala by remember { mutableStateOf(1f) }
+    // El anterior empieza en null: una fila que entra con un aviso nuevo pulsa al componerse,
+    // y quien guarda empieza en null para no pulsar solo por abrir la pantalla.
+    var anterior by remember { mutableStateOf<Any?>(null) }
+    LaunchedEffect(disparador) {
+        if (disparador == null) {
+            anterior = null
+            escala = 1f
+            return@LaunchedEffect
+        }
+        if (disparador == anterior) {
+            return@LaunchedEffect
+        }
+        anterior = disparador
+        var inicioNanos: Long? = null
+        var terminado = false
+        while (!terminado) {
+            withFrameNanos { ahoraNanos ->
+                if (inicioNanos == null) {
+                    inicioNanos = ahoraNanos
+                }
+                val t = (((ahoraNanos - inicioNanos!!) / 1_000_000.0) / duracionMs.toDouble())
+                    .coerceIn(0.0, 1.0)
+                escala = (1.0 + (escalaMaxima.toDouble() - 1.0) * sin(PI * t)).toFloat()
+                if (t >= 1.0) {
+                    terminado = true
+                }
+            }
+        }
+        escala = 1f
+    }
+    Icon(
+        painter = painter,
+        contentDescription = null,
+        tint = tint,
+        modifier = modifier.graphicsLayer {
+            scaleX = escala
+            scaleY = escala
+        }
+    )
+}
