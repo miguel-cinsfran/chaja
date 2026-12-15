@@ -61,6 +61,7 @@ dependencies {
     implementation(libs.jsoup)
     implementation(libs.androidx.room.runtime)
     implementation(libs.androidx.room.ktx)
+    implementation(libs.androidx.datastore.preferences)
     ksp(libs.androidx.room.compiler)
 
     testImplementation(libs.junit)
@@ -68,4 +69,6 @@ dependencies {
     testImplementation(libs.androidx.room.runtime.jvm)
     testImplementation(libs.androidx.sqlite.bundled.jvm)
     testImplementation(libs.androidx.sqlite.jvm)
+    testImplementation(libs.androidx.datastore.preferences.jvm)
+    testImplementation(libs.androidx.datastore.core.jvm)
 }
