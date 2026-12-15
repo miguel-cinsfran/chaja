@@ -10,12 +10,12 @@ En desarrollo. Todavía no hay una versión instalable. El repositorio tiene la 
 
 ## Qué busca
 
-Chaja está en desarrollo. Por decisión, busca guardar en el teléfono un historial local de avisos que no se borra al finalizar, distinguir los avisos nuevos, actualizados y finalizados, y volver a avisar solo cuando sube la severidad derivada del aviso, sin cuenta ni servidor propio.
+Chaja está en desarrollo. Por decisión, busca guardar en el teléfono un historial local de avisos que no se borra al finalizar, distinguir los avisos nuevos, actualizados y finalizados, y avisar una sola vez por cada aviso nuevo, sin cuenta ni servidor propio.
 
 ## Qué hará la primera versión
 
 - Consultar los avisos oficiales de la Dirección de Meteorología e Hidrología y distinguir cuáles son nuevos, actualizados o finalizados.
-- Avisar una sola vez por cada aviso nuevo, o de nuevo cuando suba la severidad derivada del aviso, solo en los departamentos seleccionados por el usuario.
+- Avisar una sola vez por cada aviso nuevo, solo en los departamentos seleccionados por el usuario. Los cambios de un aviso vigente se ven en la app sin repetir la notificación.
 - Guardar un historial de avisos en el teléfono.
 - Resolver la configuración dentro de la app, sin cuenta y sin servidor propio.
 
