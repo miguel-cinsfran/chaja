@@ -3,12 +3,15 @@ package com.miguelcinsfran.chaja.aviso
 import android.Manifest
 import android.app.NotificationChannel
 import android.app.NotificationManager
+import android.app.PendingIntent
 import android.content.Context
+import android.content.Intent
 import android.content.pm.PackageManager
 import android.os.Build
 import androidx.core.app.NotificationCompat
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
+import com.miguelcinsfran.chaja.MainActivity
 import com.miguelcinsfran.chaja.R
 import com.miguelcinsfran.chaja.registro.Aviso
 import com.miguelcinsfran.chaja.registro.EstadoAviso
@@ -46,12 +49,22 @@ class PublicadorAvisos(
         val clavesPublicadas = mutableListOf<String>()
         for (aviso in nuevos) {
             val contenido = CompositorNotificacion.construir(aviso, plantillas)
+            val intent = Intent(contexto, MainActivity::class.java).apply {
+                flags = Intent.FLAG_ACTIVITY_SINGLE_TOP or Intent.FLAG_ACTIVITY_CLEAR_TOP
+            }
+            val pendingIntent = PendingIntent.getActivity(
+                contexto,
+                aviso.clave.hashCode(),
+                intent,
+                PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
+            )
             val notificacion = NotificationCompat.Builder(contexto, ID_CANAL)
                 .setSmallIcon(R.drawable.ic_notificacion)
                 .setContentTitle(contenido.titulo)
                 .setContentText(contenido.cuerpo)
                 .setStyle(NotificationCompat.BigTextStyle().bigText(contenido.cuerpo))
                 .setAutoCancel(true)
+                .setContentIntent(pendingIntent)
                 .setPriority(NotificationCompat.PRIORITY_HIGH)
                 .build()
             gestor.notify(aviso.clave.hashCode(), notificacion)
