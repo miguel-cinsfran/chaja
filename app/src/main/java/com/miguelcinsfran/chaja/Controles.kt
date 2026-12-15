@@ -49,6 +49,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.focus.FocusRequester
 import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.compose.ui.semantics.contentDescription
@@ -61,35 +62,10 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import kotlinx.coroutines.launch
 
-enum class Destino(val titulo: String) {
-    Avisos("Avisos"),
-    Configuracion("Configuración"),
-    Ayuda("Ayuda")
-}
-
-// Los 18 lugares que ofrece el combo de Configuración: la capital y los
-// 17 departamentos, en este orden.
-object LugaresParaguay {
-    val todos: List<String> = listOf(
-        "Asunción (capital)",
-        "Alto Paraguay",
-        "Alto Paraná",
-        "Amambay",
-        "Boquerón",
-        "Caaguazú",
-        "Caazapá",
-        "Canindeyú",
-        "Central",
-        "Concepción",
-        "Cordillera",
-        "Guairá",
-        "Itapúa",
-        "Misiones",
-        "Ñeembucú",
-        "Paraguarí",
-        "Presidente Hayes",
-        "San Pedro"
-    )
+enum class Destino(val tituloRes: Int) {
+    Avisos(R.string.titulo_avisos),
+    Configuracion(R.string.titulo_configuracion),
+    Ayuda(R.string.titulo_ayuda)
 }
 
 @Composable
@@ -163,7 +139,7 @@ private fun BarraInferior(destinoActual: Destino, alElegir: (Destino) -> Unit) {
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = destino.titulo,
+                        text = stringResource(destino.tituloRes),
                         style = MaterialTheme.typography.labelLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier
@@ -201,9 +177,9 @@ private fun PantallaAvisos() {
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 16.dp)
     ) {
-        EncabezadoPantalla("Avisos")
+        EncabezadoPantalla(stringResource(R.string.titulo_avisos))
         Text(
-            text = "No hay avisos. Cuando la Dirección de Meteorología e Hidrología publique uno para sus departamentos, lo verá aquí. Elija sus departamentos en Configuración.",
+            text = stringResource(R.string.avisos_vacio),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
             modifier = Modifier.padding(top = 16.dp)
@@ -219,9 +195,9 @@ private fun PantallaAyuda() {
             .verticalScroll(rememberScrollState())
             .padding(horizontal = 16.dp, vertical = 16.dp)
     ) {
-        EncabezadoPantalla("Ayuda")
+        EncabezadoPantalla(stringResource(R.string.titulo_ayuda))
         Text(
-            text = "Chaja es una app de avisos del clima para Paraguay. En esta etapa se está construyendo la pantalla de controles y todavía no hay avisos ni datos reales. Más adelante, Chaja va a mostrar avisos por tormentas, lluvias intensas y resúmenes diarios para los departamentos que elija en Configuración.",
+            text = stringResource(R.string.ayuda_texto),
             style = MaterialTheme.typography.bodyLarge,
             color = MaterialTheme.colorScheme.onSurface,
             modifier = Modifier.padding(top = 16.dp)
@@ -233,7 +209,7 @@ private fun PantallaAyuda() {
 private fun PantallaConfiguracion(mostrarAviso: (String) -> Unit, mostrarError: (String) -> Unit) {
     var nombreDelLugar by rememberSaveable { mutableStateOf("") }
     var avisosDeLluvia by rememberSaveable { mutableStateOf(true) }
-    var frecuencia by rememberSaveable { mutableStateOf("Resumen diario") }
+    var frecuencia by rememberSaveable { mutableStateOf(R.string.frecuencia_resumen_diario) }
     var departamento by rememberSaveable { mutableStateOf(LugaresParaguay.todos.first()) }
     var intensidad by rememberSaveable { mutableStateOf(5) }
     var detallesAbiertos by rememberSaveable { mutableStateOf(false) }
@@ -245,12 +221,12 @@ private fun PantallaConfiguracion(mostrarAviso: (String) -> Unit, mostrarError: 
             .padding(horizontal = 16.dp, vertical = 16.dp),
         verticalArrangement = Arrangement.spacedBy(16.dp)
     ) {
-        EncabezadoPantalla("Configuración")
+        EncabezadoPantalla(stringResource(R.string.titulo_configuracion))
 
         OutlinedTextField(
             value = nombreDelLugar,
             onValueChange = { nombreDelLugar = it },
-            label = { Text("Nombre del lugar") },
+            label = { Text(stringResource(R.string.nombre_del_lugar)) },
             singleLine = true,
             modifier = Modifier.fillMaxWidth()
         )
@@ -265,7 +241,7 @@ private fun PantallaConfiguracion(mostrarAviso: (String) -> Unit, mostrarError: 
         ) {
             Checkbox(checked = avisosDeLluvia, onCheckedChange = null)
             Text(
-                text = "Avisos de lluvia",
+                text = stringResource(R.string.avisos_de_lluvia),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurface,
                 modifier = Modifier.padding(start = 8.dp)
@@ -273,19 +249,19 @@ private fun PantallaConfiguracion(mostrarAviso: (String) -> Unit, mostrarError: 
         }
 
         Column(modifier = Modifier.selectableGroup()) {
-            listOf("Resumen diario", "Solo tormentas", "Nunca").forEach { opcion ->
-                val elegida = frecuencia == opcion
+            listOf(R.string.frecuencia_resumen_diario, R.string.frecuencia_solo_tormentas, R.string.frecuencia_nunca).forEach { opcionRes ->
+                val elegida = frecuencia == opcionRes
                 Row(
                     modifier = Modifier
                         .fillMaxWidth()
                         .heightIn(min = 48.dp)
-                        .selectable(selected = elegida, onClick = { frecuencia = opcion }, role = Role.RadioButton)
+                        .selectable(selected = elegida, onClick = { frecuencia = opcionRes }, role = Role.RadioButton)
                         .semantics(mergeDescendants = true) { selected = elegida },
                     verticalAlignment = Alignment.CenterVertically
                 ) {
                     RadioButton(selected = elegida, onClick = null)
                     Text(
-                        text = opcion,
+                        text = stringResource(opcionRes),
                         style = MaterialTheme.typography.bodyLarge,
                         color = MaterialTheme.colorScheme.onSurface,
                         modifier = Modifier.padding(start = 8.dp)
@@ -300,18 +276,21 @@ private fun PantallaConfiguracion(mostrarAviso: (String) -> Unit, mostrarError: 
         )
 
         Column(verticalArrangement = Arrangement.spacedBy(8.dp)) {
+            val textoIntensidad = stringResource(R.string.intensidad)
+            val valorIntensidad = stringResource(R.string.intensidad_valor, intensidad)
+            val mensajeIntensidad = stringResource(R.string.intensidad_completa, intensidad)
             Row(
                 modifier = Modifier.fillMaxWidth(),
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Intensidad",
+                    text = textoIntensidad,
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
-                    text = "$intensidad de 10",
+                    text = valorIntensidad,
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.clearAndSetSemantics {}
@@ -320,41 +299,44 @@ private fun PantallaConfiguracion(mostrarAviso: (String) -> Unit, mostrarError: 
             Slider(
                 value = intensidad.toFloat(),
                 onValueChange = { intensidad = it.toInt().coerceIn(1, 10) },
-                onValueChangeFinished = { mostrarAviso("Intensidad: $intensidad de 10") },
+                onValueChangeFinished = { mostrarAviso(mensajeIntensidad) },
                 valueRange = 1f..10f,
                 steps = 8,
                 modifier = Modifier
                     .fillMaxWidth()
                     .semantics {
-                        contentDescription = "Intensidad"
-                        stateDescription = "$intensidad de 10"
+                        contentDescription = textoIntensidad
+                        stateDescription = valorIntensidad
                     }
             )
         }
 
         Column(verticalArrangement = Arrangement.spacedBy(12.dp)) {
+            val mensajeGuardada = stringResource(R.string.configuracion_guardada)
+            val mensajePrueba = stringResource(R.string.aviso_de_prueba)
+            val mensajeSinConexion = stringResource(R.string.sin_conexion_mensaje)
             Button(
-                onClick = { mostrarAviso("Configuración guardada.") },
+                onClick = { mostrarAviso(mensajeGuardada) },
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text("Guardar configuración")
+                Text(stringResource(R.string.guardar_configuracion))
             }
             FilledTonalButton(
-                onClick = { mostrarAviso("Aviso de prueba.") },
+                onClick = { mostrarAviso(mensajePrueba) },
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text("Probar aviso")
+                Text(stringResource(R.string.probar_aviso))
             }
             OutlinedButton(
-                onClick = { mostrarError("Sin conexión. Revise la conexión a internet e inténtelo de nuevo.") },
+                onClick = { mostrarError(mensajeSinConexion) },
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
-                Text("Sin conexión")
+                Text(stringResource(R.string.sin_conexion))
             }
         }
 
         Column {
-            val estadoDetalles = if (detallesAbiertos) "Desplegado" else "Contraído"
+            val estadoDetalles = stringResource(if (detallesAbiertos) R.string.detalles_desplegado else R.string.detalles_contraido)
             Row(
                 modifier = Modifier
                     .fillMaxWidth()
@@ -367,13 +349,13 @@ private fun PantallaConfiguracion(mostrarAviso: (String) -> Unit, mostrarError: 
                 verticalAlignment = Alignment.CenterVertically
             ) {
                 Text(
-                    text = "Detalles",
+                    text = stringResource(R.string.detalles),
                     style = MaterialTheme.typography.labelLarge,
                     color = MaterialTheme.colorScheme.onSurface
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
-                    text = if (detallesAbiertos) "▴" else "▾",
+                    text = stringResource(if (detallesAbiertos) R.string.simbolo_desplegado else R.string.simbolo_contraido),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.clearAndSetSemantics {}
@@ -381,7 +363,7 @@ private fun PantallaConfiguracion(mostrarAviso: (String) -> Unit, mostrarError: 
             }
             if (detallesAbiertos) {
                 Text(
-                    text = "Datos adicionales de esta prueba de controles.",
+                    text = stringResource(R.string.detalles_datos_adicionales),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.padding(top = 8.dp)
@@ -397,6 +379,7 @@ private fun PantallaConfiguracion(mostrarAviso: (String) -> Unit, mostrarError: 
 private fun ComboDepartamento(valor: String, alElegir: (String) -> Unit) {
     var abierto by rememberSaveable { mutableStateOf(false) }
     val focoCombo = remember { FocusRequester() }
+    val descripcionDepartamento = stringResource(R.string.departamento_valor, valor)
     Column(
         modifier = Modifier
             .fillMaxWidth()
@@ -405,12 +388,12 @@ private fun ComboDepartamento(valor: String, alElegir: (String) -> Unit) {
             .clickable { abierto = true }
             .semantics(mergeDescendants = true) {
                 role = Role.DropdownList
-                contentDescription = "Departamento: $valor"
+                contentDescription = descripcionDepartamento
             },
         verticalArrangement = Arrangement.spacedBy(8.dp)
     ) {
         Text(
-            text = "Departamento",
+            text = stringResource(R.string.departamento),
             style = MaterialTheme.typography.labelLarge,
             color = MaterialTheme.colorScheme.onSurfaceVariant
         )
@@ -434,7 +417,7 @@ private fun ComboDepartamento(valor: String, alElegir: (String) -> Unit) {
                 )
                 Spacer(modifier = Modifier.weight(1f))
                 Text(
-                    text = "▼",
+                    text = stringResource(R.string.simbolo_menu_desplegable),
                     style = MaterialTheme.typography.bodyMedium,
                     color = MaterialTheme.colorScheme.onSurfaceVariant,
                     modifier = Modifier.clearAndSetSemantics {}
@@ -472,7 +455,7 @@ private fun MenuMasOpciones(mostrarAviso: (String) -> Unit) {
             onClick = { abierto = true },
             modifier = Modifier.heightIn(min = 48.dp).focusRequester(focoBoton)
         ) {
-            Text("Más opciones")
+            Text(stringResource(R.string.mas_opciones))
         }
         DropdownMenu(
             expanded = abierto,
@@ -481,12 +464,14 @@ private fun MenuMasOpciones(mostrarAviso: (String) -> Unit) {
                 focoBoton.requestFocus()
             }
         ) {
-            listOf("Restablecer configuración", "Copiar configuración", "Acerca de esta prueba").forEach { opcion ->
+            listOf(R.string.opcion_restablecer_configuracion, R.string.opcion_copiar_configuracion, R.string.opcion_acerca_de_esta_prueba).forEach { opcionRes ->
+                val textoOpcion = stringResource(opcionRes)
+                val mensajeAccion = stringResource(R.string.accion_de_prueba, textoOpcion)
                 DropdownMenuItem(
-                    text = { Text(opcion) },
+                    text = { Text(textoOpcion) },
                     onClick = {
                         abierto = false
-                        mostrarAviso("Acción de prueba: $opcion")
+                        mostrarAviso(mensajeAccion)
                         focoBoton.requestFocus()
                     },
                     modifier = Modifier.heightIn(min = 48.dp)

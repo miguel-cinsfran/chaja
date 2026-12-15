@@ -1,4 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
     <string name="app_name">Chaja</string>
+    <string name="titulo_avisos">Avisos</string>
+    <string name="titulo_configuracion">Configuración</string>
+    <string name="titulo_ayuda">Ayuda</string>
+    <string name="avisos_vacio">No hay avisos. Cuando la Dirección de Meteorología e Hidrología publique uno para sus departamentos, lo verá aquí. Elija sus departamentos en Configuración.</string>
+    <string name="ayuda_texto">Chaja es una app de avisos del clima para Paraguay. En esta etapa se está construyendo la pantalla de controles y todavía no hay avisos ni datos reales. Más adelante, Chaja va a mostrar avisos por tormentas, lluvias intensas y resúmenes diarios para los departamentos que elija en Configuración.</string>
+    <string name="nombre_del_lugar">Nombre del lugar</string>
+    <string name="avisos_de_lluvia">Avisos de lluvia</string>
+    <string name="frecuencia_resumen_diario">Resumen diario</string>
+    <string name="frecuencia_solo_tormentas">Solo tormentas</string>
+    <string name="frecuencia_nunca">Nunca</string>
+    <string name="intensidad">Intensidad</string>
+    <string name="intensidad_valor">%1$d de 10</string>
+    <string name="intensidad_completa">Intensidad: %1$d de 10</string>
+    <string name="guardar_configuracion">Guardar configuración</string>
+    <string name="configuracion_guardada">Configuración guardada.</string>
+    <string name="probar_aviso">Probar aviso</string>
+    <string name="aviso_de_prueba">Aviso de prueba.</string>
+    <string name="sin_conexion">Sin conexión</string>
+    <string name="sin_conexion_mensaje">Sin conexión. Revise la conexión a internet e inténtelo de nuevo.</string>
+    <string name="detalles">Detalles</string>
+    <string name="detalles_desplegado">Desplegado</string>
+    <string name="detalles_contraido">Contraído</string>
+    <string name="simbolo_desplegado">▴</string>
+    <string name="simbolo_contraido">▾</string>
+    <string name="detalles_datos_adicionales">Datos adicionales de esta prueba de controles.</string>
+    <string name="departamento">Departamento</string>
+    <string name="departamento_valor">Departamento: %1$s</string>
+    <string name="simbolo_menu_desplegable">▼</string>
+    <string name="mas_opciones">Más opciones</string>
+    <string name="opcion_restablecer_configuracion">Restablecer configuración</string>
+    <string name="opcion_copiar_configuracion">Copiar configuración</string>
+    <string name="opcion_acerca_de_esta_prueba">Acerca de esta prueba</string>
+    <string name="accion_de_prueba">Acción de prueba: %1$s</string>
 </resources>

@@ -8,8 +8,8 @@ class NavegacionTest {
     @Test
     fun destinosSonAvisosConfiguracionAyudaEnEseOrden() {
         assertEquals(
-            listOf("Avisos", "Configuración", "Ayuda"),
-            Destino.entries.map { it.titulo }
+            listOf(R.string.titulo_avisos, R.string.titulo_configuracion, R.string.titulo_ayuda),
+            Destino.entries.map { it.tituloRes }
         )
     }
 }
