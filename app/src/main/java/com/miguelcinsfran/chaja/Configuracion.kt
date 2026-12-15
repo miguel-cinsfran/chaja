@@ -18,6 +18,8 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.AlertDialog
@@ -25,6 +27,7 @@ import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
+import androidx.compose.material3.RadioButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -48,6 +51,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.app.NotificationManagerCompat
 import androidx.core.content.ContextCompat
 import com.miguelcinsfran.chaja.ajustes.Ajustes
+import com.miguelcinsfran.chaja.fondo.ProgramacionTrabajo
 import com.miguelcinsfran.chaja.ubicacion.ARCHIVO_LIMITES
 import com.miguelcinsfran.chaja.ubicacion.MapaDepartamentos
 import com.miguelcinsfran.chaja.ubicacion.UbicacionAndroid
@@ -67,6 +71,10 @@ fun PantallaConfiguracion(
     var seleccionados by remember { mutableStateOf<Set<String>>(emptySet()) }
     LaunchedEffect(ajustes.departamentos) {
         seleccionados = ajustes.departamentos.toSet()
+    }
+    var intervaloSeleccionado by remember { mutableStateOf(ajustes.intervaloMinutos) }
+    LaunchedEffect(ajustes.intervaloMinutos) {
+        intervaloSeleccionado = ajustes.intervaloMinutos
     }
     var notificacionesHabilitadas by remember { mutableStateOf(estanHabilitadasLasNotificaciones(contexto)) }
     var ubicacionEnCurso by remember { mutableStateOf(false) }
@@ -91,6 +99,9 @@ fun PantallaConfiguracion(
     val textoErrorUbicacion = stringResource(R.string.ubicacion_error)
     val textoSinDepartamento = stringResource(R.string.ubicacion_sin_departamento)
     val plantillaPropuesta = stringResource(R.string.ubicacion_propuesta)
+    val opcionesIntervalo = listOf(
+        15 to stringResource(R.string.intervalo_15), 30 to stringResource(R.string.intervalo_30),
+        60 to stringResource(R.string.intervalo_60))
     val resumenDepartamentos = when {
         seleccionados.isEmpty() -> stringResource(R.string.departamentos_ninguno)
         seleccionados.size == 1 -> stringResource(R.string.departamentos_uno)
@@ -232,11 +243,37 @@ fun PantallaConfiguracion(
             ) {
                 Text(stringResource(R.string.usar_ubicacion))
             }
+            Text(
+                text = stringResource(R.string.configuracion_intervalo_titulo),
+                style = MaterialTheme.typography.titleMedium,
+                modifier = Modifier.semantics { heading() }
+            )
+            Text(
+                text = stringResource(R.string.configuracion_intervalo_ayuda),
+                style = MaterialTheme.typography.bodyMedium,
+                color = MaterialTheme.colorScheme.onSurfaceVariant
+            )
+            Column(modifier = Modifier.selectableGroup()) {
+                opcionesIntervalo.forEach { (minutos, etiqueta) ->
+                    val elegido = intervaloSeleccionado == minutos
+                    Row(
+                        modifier = Modifier.fillMaxWidth().heightIn(min = 48.dp)
+                            .selectable(selected = elegido, onClick = { intervaloSeleccionado = minutos }, role = Role.RadioButton)
+                            .semantics(mergeDescendants = true) {},
+                        verticalAlignment = Alignment.CenterVertically
+                    ) {
+                        RadioButton(selected = elegido, onClick = null)
+                        Text(text = etiqueta, style = MaterialTheme.typography.bodyLarge, modifier = Modifier.padding(start = 8.dp))
+                    }
+                }
+            }
             Button(
                 onClick = {
                     alcance.launch {
                         try {
                             contenedor.repositorioAjustes.guardarDepartamentos(seleccionados)
+                            contenedor.repositorioAjustes.guardarIntervalo(intervaloSeleccionado)
+                            ProgramacionTrabajo.programar(contexto, intervaloSeleccionado, actualizar = true)
                             if (seleccionados.isEmpty()) {
                                 mostrarAviso(textoSinDepartamentos)
                             } else {
