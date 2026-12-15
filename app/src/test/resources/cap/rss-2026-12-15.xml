@@ -1,0 +1,105 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<?xml-stylesheet type="text/xsl" href="https://cap-sources.s3.amazonaws.com/py-dmh-es/rss-style.xsl"?>
+<rss version="2.0" xmlns:atom="http://www.w3.org/2005/Atom">
+  <channel>
+    <atom:link rel="hub" href="//alert-hub.appspot.com" />
+    <atom:link rel="self" href="https://cap-sources.s3.amazonaws.com/py-dmh-es/rss.xml" type="application/rss+xml" />
+    <title>Últimas alertas de Dirección de Meteorología e Hidrología</title>
+    <link>https://cap-sources.s3.amazonaws.com/py-dmh-es/rss.xml</link>
+    <description>Últimas alertas de  Dirección de Meteorología e Hidrología</description>
+    <language>en</language>
+    <copyright>public domain</copyright>
+    <pubDate>Sun, 13 Dec 2026 12:42:31 +0000</pubDate>
+    <lastBuildDate>Sun, 13 Dec 2026 12:42:31 +0000</lastBuildDate>
+    <docs>http://blogs.law.harvard.edu/tech/rss</docs>
+    <image>
+      <title>Últimas alertas de Dirección de Meteorología e Hidrología</title>
+      <url>https://alert-hub.s3.amazonaws.com/images/py-dmh-es.png</url>
+      <link>https://cap-sources.s3.amazonaws.com/py-dmh-es/rss.xml</link>
+    </image>
+    <item>
+      <title>Sistemas de tormentas</title>
+      <link>https://cap-sources.s3.amazonaws.com/py-dmh-es/2026-12-13-12-42-08.xml</link>
+      <description>• Lluvias: Acumulados de entre 60 y 100 mm y puntualmente superiores.
+• Vientos: rafagas en torno a los 90 km/h y puntualmente superiores.
+• Tormentas electricas: con alta frecuencia sobre el area.
+• Granizos: Ocasional caida en forma puntual.</description>
+      <author>pronosticos@meteorologia.gov.py (DMH-DINAC)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.600.0.2026.12.13.12.42.8</guid>
+      <pubDate>Sun, 13 Dec 2026 12:42:08 +0000</pubDate>
+    </item>
+    <item>
+      <title>Sistemas de tormentas</title>
+      <link>https://cap-sources.s3.amazonaws.com/py-dmh-es/2026-12-13-11-46-28.xml</link>
+      <description>• Lluvias: Acumulados de entre 60 y 100 mm y puntualmente superiores.
+• Vientos: rafagas en torno a los 90 km/h y puntualmente superiores.
+• Tormentas electricas: con alta frecuencia sobre el area.
+• Granizos: Ocasional caida en forma puntual.</description>
+      <author>pronosticos@meteorologia.gov.py (DMH-DINAC)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.600.0.2026.12.13.11.46.28</guid>
+      <pubDate>Sun, 13 Dec 2026 11:46:28 +0000</pubDate>
+    </item>
+    <item>
+      <title>Sistemas de tormentas</title>
+      <link>https://cap-sources.s3.amazonaws.com/py-dmh-es/2026-12-10-03-05-13.xml</link>
+      <description>• Lluvias: Acumulados de entre 30 y 60 mm.
+• Vientos: Rafagas en torno a los 90 km/h y puntualmente superiores.
+• Tormentas electricas: con alta frecuencia sobre el area.
+• Granizos: Ocasional caida en forma puntual.</description>
+      <author>pronosticos@meteorologia.gov.py (DMH-DINAC)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.600.0.2026.12.10.3.5.13</guid>
+      <pubDate>Thu, 10 Dec 2026 03:05:13 +0000</pubDate>
+    </item>
+    <item>
+      <title>Sistemas de tormentas</title>
+      <link>https://cap-sources.s3.amazonaws.com/py-dmh-es/2026-12-10-03-03-26.xml</link>
+      <description>• Lluvias: Acumulados de entre 70 y 100 mm y puntualmente superiores.
+• Vientos: rafagas en torno a los 90 km/h y puntualmente superiores.
+• Tormentas electricas: con alta frecuencia sobre el area.
+• Granizos: Ocasional caida en forma puntual.</description>
+      <author>pronosticos@meteorologia.gov.py (DMH-DINAC)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.600.0.2026.12.10.3.3.26</guid>
+      <pubDate>Thu, 10 Dec 2026 03:03:26 +0000</pubDate>
+    </item>
+    <item>
+      <title>Sistemas de tormentas</title>
+      <link>https://cap-sources.s3.amazonaws.com/py-dmh-es/2026-12-07-18-25-41.xml</link>
+      <description>• Lluvias: Acumulados de entre 30 y 50 mm.
+• Vientos: Ráfagas en torno a los 90 km/h y puntualmente superiores.
+• Tormentas eléctricas: con alta frecuencia sobre el área.
+• Granizos: Ocasional caída en forma puntual.</description>
+      <author>pronosticos@meteorologia.gov.py (DMH-DINAC)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.600.0.2026.12.7.18.25.41</guid>
+      <pubDate>Mon, 07 Dec 2026 18:25:41 +0000</pubDate>
+    </item>
+    <item>
+      <title>Sistemas de tormentas</title>
+      <link>https://cap-sources.s3.amazonaws.com/py-dmh-es/2026-12-07-18-23-18.xml</link>
+      <description>• Lluvias: Acumulados de entre 60 y 90 mm y puntualmente superiores.
+• Vientos: ráfagas en torno a los 90 km/h y puntualmente superiores.
+• Tormentas eléctricas: con alta frecuencia sobre el área.
+• Granizos: Ocasional caída en forma puntual.</description>
+      <author>pronosticos@meteorologia.gov.py (DMH-DINAC)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.600.0.2026.12.7.18.23.18</guid>
+      <pubDate>Mon, 07 Dec 2026 18:23:18 +0000</pubDate>
+    </item>
+    <item>
+      <title>Sistemas de tormentas</title>
+      <link>https://cap-sources.s3.amazonaws.com/py-dmh-es/2026-11-30-19-44-43.xml</link>
+      <description>• Lluvias: Acumulados de entre 60 y 90 mm y puntualmente superiores.
+• Vientos: rafagas en torno a los 90 km/h y puntualmente superiores.
+• Tormentas electricas: con alta frecuencia sobre el area.
+• Granizos: Ocasional caida en forma puntual.</description>
+      <author>pronosticos@meteorologia.gov.py (DMH-DINAC)</author>
+      <category>Met</category>
+      <guid>urn:oid:2.49.0.1.600.0.2026.11.30.19.44.43</guid>
+      <pubDate>Mon, 30 Nov 2026 19:44:43 +0000</pubDate>
+    </item>
+  </channel>
+</rss>
