@@ -1,12 +1,12 @@
 # Chaja
 
-Chaja avisa cuando la Dirección de Meteorología e Hidrología de Paraguay publica un aviso que afecta a los departamentos seleccionados por el usuario. Es una app Android y su interfaz funciona con lector de pantalla.
+Chaja avisa cuando la Dirección de Meteorología e Hidrología de Paraguay publica un aviso que afecta a los departamentos seleccionados por el usuario. Es una app Android en español.
 
 El nombre viene del chajá, ave que en la sabiduría popular paraguaya anuncia lluvia al volar alto o al gritar.
 
 ## Estado
 
-En desarrollo. Todavía no hay una versión instalable. El repositorio tiene la base de la app: proyecto Android en Kotlin con Jetpack Compose, tema visual y pantalla de controles para revisar accesibilidad.
+En desarrollo. Todavía no hay una versión instalable. El repositorio tiene la base de la app: proyecto Android en Kotlin con Jetpack Compose, tema visual y pantalla de controles inicial.
 
 ## Qué hará la primera versión
 
@@ -19,7 +19,7 @@ En desarrollo. Todavía no hay una versión instalable. El repositorio tiene la 
 
 - Kotlin con Jetpack Compose y Material 3, en un solo módulo de aplicación.
 - Los datos y la configuración quedan en el teléfono.
-- La accesibilidad se revisa con TalkBack en el emulador y con SandFly en el teléfono.
+- La interfaz se prueba con TalkBack en el emulador y con SandFly en el teléfono.
 
 ## Cómo compilar
 
