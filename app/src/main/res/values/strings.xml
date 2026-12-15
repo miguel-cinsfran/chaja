@@ -94,4 +94,8 @@
     <string name="avisos_vacio_titulo">Sin avisos vigentes</string>
     <string name="avisos_sin_departamentos">No eligió departamentos. Elija al menos uno para recibir avisos.</string>
     <string name="avisos_elegir_departamentos">Elegir departamentos</string>
+    <string name="vigentes">Vigentes</string>
+    <string name="historial">Historial</string>
+    <string name="historial_vacio_titulo">Sin avisos en el historial</string>
+    <string name="historial_vacio">Cuando un aviso deje de estar vigente, se guardará aquí.</string>
 </resources>
