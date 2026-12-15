@@ -22,6 +22,11 @@ class RepositorioAvisos(private val base: BaseDatos) {
         return base.avisoDao().todos().map { it.aAviso() }
     }
 
+    suspend fun marcarNotificadas(claves: Collection<String>, ahora: Instant): Int {
+        if (claves.isEmpty()) return 0
+        return base.avisoDao().marcarNotificadas(claves.toList(), ahora.toEpochMilli())
+    }
+
     private fun Aviso.aEntity(): AvisoEntity {
         return AvisoEntity(
             clave = clave,

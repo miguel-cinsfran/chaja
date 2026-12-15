@@ -13,4 +13,7 @@ interface AvisoDao {
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun guardar(avisos: List<AvisoEntity>)
+
+    @Query("UPDATE avisos SET ultimaVezNotificado = :instante WHERE clave IN (:claves) AND ultimaVezNotificado IS NULL")
+    suspend fun marcarNotificadas(claves: List<String>, instante: Long): Int
 }
