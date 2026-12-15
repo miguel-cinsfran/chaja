@@ -34,4 +34,9 @@
     <string name="opcion_copiar_configuracion">Copiar configuración</string>
     <string name="opcion_acerca_de_esta_prueba">Acerca de esta prueba</string>
     <string name="accion_de_prueba">Acción de prueba: %1$s</string>
+    <string name="canal_avisos_nombre">Avisos meteorológicos</string>
+    <string name="canal_avisos_descripcion">Avisos nuevos para los departamentos elegidos.</string>
+    <string name="notificacion_titulo">Aviso meteorológico: %1$s</string>
+    <string name="notificacion_cuerpo">%1$s. %2$s %3$s</string>
+    <string name="notificacion_estado_nuevo">Nuevo.</string>
 </resources>
