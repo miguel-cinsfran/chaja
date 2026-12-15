@@ -15,9 +15,12 @@ import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.lazy.LazyColumn
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.Checkbox
 import androidx.compose.material3.MaterialTheme
@@ -33,6 +36,8 @@ import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
+import androidx.compose.ui.focus.FocusRequester
+import androidx.compose.ui.focus.focusRequester
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.semantics.Role
@@ -65,6 +70,17 @@ fun PantallaConfiguracion(
     }
     var notificacionesHabilitadas by remember { mutableStateOf(estanHabilitadasLasNotificaciones(contexto)) }
     var ubicacionEnCurso by remember { mutableStateOf(false) }
+    var dialogoAbierto by remember { mutableStateOf(false) }
+    var dialogoEstabaAbierto by remember { mutableStateOf(false) }
+    val focoControl = remember { FocusRequester() }
+    LaunchedEffect(dialogoAbierto) {
+        if (dialogoAbierto) {
+            dialogoEstabaAbierto = true
+        } else if (dialogoEstabaAbierto) {
+            dialogoEstabaAbierto = false
+            focoControl.requestFocus()
+        }
+    }
 
     val textoGuardada = stringResource(R.string.configuracion_guardada)
     val textoSinDepartamentos = stringResource(R.string.configuracion_sin_departamentos)
@@ -75,6 +91,11 @@ fun PantallaConfiguracion(
     val textoErrorUbicacion = stringResource(R.string.ubicacion_error)
     val textoSinDepartamento = stringResource(R.string.ubicacion_sin_departamento)
     val plantillaPropuesta = stringResource(R.string.ubicacion_propuesta)
+    val resumenDepartamentos = when {
+        seleccionados.isEmpty() -> stringResource(R.string.departamentos_ninguno)
+        seleccionados.size == 1 -> stringResource(R.string.departamentos_uno, seleccionados.first())
+        else -> stringResource(R.string.departamentos_varios, seleccionados.size)
+    }
     val alcance = rememberCoroutineScope()
 
     fun leerUbicacion() {
@@ -165,6 +186,24 @@ fun PantallaConfiguracion(
                 color = MaterialTheme.colorScheme.onSurfaceVariant
             )
             OutlinedButton(
+                onClick = { dialogoAbierto = true },
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .heightIn(min = 48.dp)
+                    .focusRequester(focoControl)
+            ) {
+                Column(modifier = Modifier.fillMaxWidth()) {
+                    Text(
+                        text = resumenDepartamentos,
+                        style = MaterialTheme.typography.bodyLarge
+                    )
+                    Text(
+                        text = stringResource(R.string.abrir_departamentos),
+                        style = MaterialTheme.typography.labelLarge
+                    )
+                }
+            }
+            OutlinedButton(
                 onClick = {
                     if (ContextCompat.checkSelfPermission(
                             contexto,
@@ -180,31 +219,6 @@ fun PantallaConfiguracion(
                 modifier = Modifier.heightIn(min = 48.dp)
             ) {
                 Text(stringResource(R.string.usar_ubicacion))
-            }
-            LugaresParaguay.todos.forEach { lugar ->
-                val marcado = lugar in seleccionados
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .heightIn(min = 48.dp)
-                        .toggleable(value = marcado, role = Role.Checkbox) { seleccionado ->
-                            seleccionados = if (seleccionado) {
-                                seleccionados + lugar
-                            } else {
-                                seleccionados - lugar
-                            }
-                        }
-                        .semantics(mergeDescendants = true) {},
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Checkbox(checked = marcado, onCheckedChange = null)
-                    Text(
-                        text = lugar,
-                        style = MaterialTheme.typography.bodyLarge,
-                        color = MaterialTheme.colorScheme.onSurface,
-                        modifier = Modifier.padding(start = 8.dp)
-                    )
-                }
             }
             Button(
                 onClick = {
@@ -267,6 +281,55 @@ fun PantallaConfiguracion(
                 Text(stringResource(R.string.abrir_ajustes_notificaciones))
             }
         }
+    }
+
+    if (dialogoAbierto) {
+        AlertDialog(
+            onDismissRequest = { dialogoAbierto = false },
+            title = {
+                Text(text = stringResource(R.string.configuracion_departamentos_titulo))
+            },
+            text = {
+                LazyColumn(modifier = Modifier.heightIn(max = 480.dp)) {
+                    items(LugaresParaguay.todos, key = { it }) { lugar ->
+                        val marcado = lugar in seleccionados
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .heightIn(min = 48.dp)
+                                .toggleable(
+                                    value = marcado,
+                                    role = Role.Checkbox
+                                ) { seleccionado ->
+                                    seleccionados = if (seleccionado) {
+                                        seleccionados + lugar
+                                    } else {
+                                        seleccionados - lugar
+                                    }
+                                }
+                                .semantics(mergeDescendants = true) {},
+                            verticalAlignment = Alignment.CenterVertically
+                        ) {
+                            Checkbox(checked = marcado, onCheckedChange = null)
+                            Text(
+                                text = lugar,
+                                style = MaterialTheme.typography.bodyLarge,
+                                color = MaterialTheme.colorScheme.onSurface,
+                                modifier = Modifier.padding(start = 8.dp)
+                            )
+                        }
+                    }
+                }
+            },
+            confirmButton = {
+                Button(
+                    onClick = { dialogoAbierto = false },
+                    modifier = Modifier.heightIn(min = 48.dp)
+                ) {
+                    Text(stringResource(R.string.cerrar_departamentos))
+                }
+            }
+        )
     }
 }
 
