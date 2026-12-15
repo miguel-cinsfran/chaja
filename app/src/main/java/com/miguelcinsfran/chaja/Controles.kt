@@ -185,23 +185,11 @@ private fun PantallaAvisos(
     alIrAConfiguracion: () -> Unit
 ) {
     val ajustes by contenedor.repositorioAjustes.ajustes.collectAsState(initial = Ajustes())
-    var avisos by remember { mutableStateOf<List<Aviso>>(emptyList()) }
-    var cargando by remember { mutableStateOf(true) }
+    val avisos by contenedor.repositorioAvisos.avisos.collectAsState(initial = null)
     var revisando by remember { mutableStateOf(false) }
     val alcance = rememberCoroutineScope()
-    val textoError = stringResource(R.string.avisos_error)
     val textoRevisado = stringResource(R.string.avisos_revisado)
     val textoErrorRevision = stringResource(R.string.avisos_error_revision)
-    LaunchedEffect(Unit) {
-        try {
-            avisos = contenedor.repositorioAvisos.todos()
-        } catch (e: CancellationException) {
-            throw e
-        } catch (e: Exception) {
-            mostrarError(textoError)
-        }
-        cargando = false
-    }
     fun revisar() {
         if (revisando) {
             return
@@ -211,7 +199,6 @@ private fun PantallaAvisos(
             try {
                 when (contenedor.servicio.ejecutar()) {
                     is ResultadoServicio.Exito -> {
-                        avisos = contenedor.repositorioAvisos.todos()
                         mostrarAviso(textoRevisado)
                     }
                     is ResultadoServicio.Error -> mostrarError(textoErrorRevision)
@@ -255,13 +242,13 @@ private fun PantallaAvisos(
             )
         }
         when {
-            cargando -> Text(
+            avisos == null -> Text(
                 text = stringResource(R.string.avisos_cargando),
                 style = MaterialTheme.typography.bodyLarge,
                 color = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.padding(top = 16.dp)
             )
-            avisos.isEmpty() -> Card(
+            avisos?.isEmpty() == true -> Card(
                 modifier = Modifier
                     .fillMaxWidth()
                     .padding(top = 16.dp)
@@ -302,7 +289,7 @@ private fun PantallaAvisos(
                 contentPadding = PaddingValues(top = 16.dp),
                 verticalArrangement = Arrangement.spacedBy(0.dp)
             ) {
-                items(avisos, key = { it.clave }) { aviso ->
+                items(avisos.orEmpty(), key = { it.clave }) { aviso ->
                     FilaAviso(aviso)
                 }
             }

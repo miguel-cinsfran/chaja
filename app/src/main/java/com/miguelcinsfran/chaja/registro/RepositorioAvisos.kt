@@ -3,9 +3,13 @@ package com.miguelcinsfran.chaja.registro
 import androidx.room.immediateTransaction
 import androidx.room.useWriterConnection
 import com.miguelcinsfran.chaja.ingesta.AvisoDmh
+import kotlinx.coroutines.flow.Flow
+import kotlinx.coroutines.flow.map
 import java.time.Instant
 
 class RepositorioAvisos(private val base: BaseDatos) {
+
+    val avisos: Flow<List<Aviso>> = base.avisoDao().observarTodos().map { it.aAvisos() }
 
     suspend fun sincronizar(entrantes: List<AvisoDmh>, ahora: Instant): ResultadoConciliacion {
         val previos = base.avisoDao().todos().map { it.aAviso() }
@@ -19,12 +23,16 @@ class RepositorioAvisos(private val base: BaseDatos) {
     }
 
     suspend fun todos(): List<Aviso> {
-        return base.avisoDao().todos().map { it.aAviso() }
+        return base.avisoDao().todos().aAvisos()
     }
 
     suspend fun marcarNotificadas(claves: Collection<String>, ahora: Instant): Int {
         if (claves.isEmpty()) return 0
         return base.avisoDao().marcarNotificadas(claves.toList(), ahora.toEpochMilli())
+    }
+
+    private fun List<AvisoEntity>.aAvisos(): List<Aviso> {
+        return map { it.aAviso() }
     }
 
     private fun Aviso.aEntity(): AvisoEntity {

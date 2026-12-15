@@ -4,12 +4,16 @@ import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface AvisoDao {
 
     @Query("SELECT * FROM avisos ORDER BY fechaEmision DESC, clave ASC")
     suspend fun todos(): List<AvisoEntity>
+
+    @Query("SELECT * FROM avisos ORDER BY fechaEmision DESC, clave ASC")
+    fun observarTodos(): Flow<List<AvisoEntity>>
 
     @Insert(onConflict = OnConflictStrategy.REPLACE)
     suspend fun guardar(avisos: List<AvisoEntity>)
