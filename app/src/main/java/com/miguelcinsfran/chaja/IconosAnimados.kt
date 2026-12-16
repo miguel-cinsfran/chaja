@@ -1,5 +1,7 @@
 package com.miguelcinsfran.chaja
 
+import android.content.Context
+import android.provider.Settings
 import androidx.compose.material3.Icon
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
@@ -19,6 +21,13 @@ import androidx.lifecycle.Lifecycle
 import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlin.math.PI
 import kotlin.math.sin
+
+internal fun animacionesDelSistemaActivas(contexto: Context): Boolean =
+    Settings.Global.getFloat(
+        contexto.contentResolver,
+        Settings.Global.ANIMATOR_DURATION_SCALE,
+        1f
+    ) != 0f
 
 @Composable
 private fun animacionesActivas(): Boolean {
