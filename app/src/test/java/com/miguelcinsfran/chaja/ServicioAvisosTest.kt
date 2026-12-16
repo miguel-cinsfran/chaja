@@ -146,6 +146,26 @@ class ServicioAvisosTest {
             assertEquals(null, repositorioAvisos.todos().single().ultimaVezNotificado)
         }
 
+    @Test
+    fun laDescargaNoSeEjecutaEnElHiloQueLlama() = runBlocking {
+        repositorioAjustes.guardarDepartamentos(setOf("Central"))
+        val hiloLlamador = Thread.currentThread()
+        var hiloDeDescarga: Thread? = null
+        val servicio = crearServicio({
+            hiloDeDescarga = Thread.currentThread()
+            avisoCentral()
+        }, NotificadorFalso(repositorioAvisos, marcar = true))
+
+        val resultado = servicio.ejecutar(Instant.parse("2026-12-15T14:00:00Z"))
+
+        assertEquals(ResultadoServicio.Exito(1), resultado)
+        assertTrue("La descarga no se ejecutó.", hiloDeDescarga != null)
+        assertTrue(
+            "La descarga corrió en el hilo que llama.",
+            hiloDeDescarga !== hiloLlamador
+        )
+    }
+
     private fun crearServicio(
         obtenerAviso: suspend () -> AvisoDmh,
         notificador: Notificador

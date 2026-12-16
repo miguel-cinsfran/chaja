@@ -3,6 +3,8 @@ package com.miguelcinsfran.chaja.fondo
 import com.miguelcinsfran.chaja.ajustes.RepositorioAjustes
 import com.miguelcinsfran.chaja.aviso.Notificador
 import com.miguelcinsfran.chaja.aviso.SeleccionAvisos
+import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.withContext
 import java.time.Instant
 
 sealed interface ResultadoServicio {
@@ -19,7 +21,9 @@ class ServicioAvisos(
 ) {
 
     suspend fun ejecutar(ahora: Instant = Instant.now()): ResultadoServicio {
-        val resultado = sincronizador.sincronizar(ahora)
+        val resultado = withContext(Dispatchers.IO) {
+            sincronizador.sincronizar(ahora)
+        }
         if (resultado is ResultadoSincronizacion.Error) {
             return ResultadoServicio.Error(resultado.codigo)
         }
