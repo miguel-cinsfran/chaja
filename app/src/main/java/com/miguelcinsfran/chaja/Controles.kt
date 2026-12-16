@@ -44,6 +44,7 @@ import androidx.compose.ui.semantics.heading
 import androidx.compose.ui.semantics.selected
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import com.miguelcinsfran.chaja.registro.EstadoAviso
 import kotlinx.coroutines.launch
@@ -197,7 +198,9 @@ private fun BarraInferior(
                             text = stringResource(destino.tituloRes),
                             style = MaterialTheme.typography.labelMedium,
                             color = MaterialTheme.colorScheme.onSurface,
-                            maxLines = 1,
+                            maxLines = 2,
+                            softWrap = true,
+                            textAlign = TextAlign.Center,
                             modifier = Modifier.padding(top = 2.dp)
                         )
                     }
