@@ -1,5 +1,7 @@
 package com.miguelcinsfran.chaja
 
+import android.content.Context
+import android.provider.Settings
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.layout.Box
@@ -18,6 +20,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.layout.ContentScale
+import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.semantics.clearAndSetSemantics
 import androidx.lifecycle.Lifecycle
@@ -35,8 +38,19 @@ enum class EstadoMascota {
 
 private val intervalosParpadeo = listOf(3800, 4800, 4200, 5200)
 
+internal fun animacionesDelSistemaActivas(contexto: Context): Boolean =
+    Settings.Global.getFloat(
+        contexto.contentResolver,
+        Settings.Global.ANIMATOR_DURATION_SCALE,
+        1f
+    ) != 0f
+
 @Composable
 fun MascotaChaja(estado: EstadoMascota, modifier: Modifier = Modifier) {
+    val contexto = LocalContext.current
+    var animacionesActivas by remember {
+        mutableStateOf(animacionesDelSistemaActivas(contexto))
+    }
     val propietarioVida = LocalLifecycleOwner.current
     var enPrimerPlano by remember {
         mutableStateOf(
@@ -44,20 +58,22 @@ fun MascotaChaja(estado: EstadoMascota, modifier: Modifier = Modifier) {
         )
     }
     LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        animacionesActivas = animacionesDelSistemaActivas(contexto)
         enPrimerPlano = true
     }
     LifecycleEventEffect(Lifecycle.Event.ON_PAUSE) {
         enPrimerPlano = false
     }
+    val puedeAnimar = enPrimerPlano && animacionesActivas
     val estadoActual by rememberUpdatedState(estado)
     var escala by remember { mutableStateOf(1f) }
     var balanceo by remember { mutableStateOf(0f) }
     var inclinacion by remember { mutableStateOf(0f) }
     var parpadeando by remember { mutableStateOf(false) }
-    // El tiempo de los fotogramas no depende de las animaciones del sistema,
-    // por eso la mascota se mueve aunque estén apagadas en el teléfono.
-    LaunchedEffect(enPrimerPlano) {
-        if (!enPrimerPlano) {
+    // El tiempo de los fotogramas no depende de los tiempos de Compose,
+    // pero con la escala del sistema en 0 la mascota queda quieta.
+    LaunchedEffect(puedeAnimar) {
+        if (!puedeAnimar) {
             parpadeando = false
             escala = 1f
             balanceo = 0f
@@ -101,7 +117,7 @@ fun MascotaChaja(estado: EstadoMascota, modifier: Modifier = Modifier) {
             }
         }
     }
-    if (enPrimerPlano) {
+    if (puedeAnimar) {
         DibujoMascota(modifier, escala, balanceo + inclinacion, parpadeando)
     } else {
         DibujoMascota(modifier, 1f, 0f, false)

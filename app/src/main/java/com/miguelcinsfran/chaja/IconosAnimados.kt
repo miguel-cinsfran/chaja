@@ -14,8 +14,23 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.painter.Painter
+import androidx.compose.ui.platform.LocalContext
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LifecycleEventEffect
 import kotlin.math.PI
 import kotlin.math.sin
+
+@Composable
+private fun animacionesActivas(): Boolean {
+    val contexto = LocalContext.current
+    var activas by remember {
+        mutableStateOf(animacionesDelSistemaActivas(contexto))
+    }
+    LifecycleEventEffect(Lifecycle.Event.ON_RESUME) {
+        activas = animacionesDelSistemaActivas(contexto)
+    }
+    return activas
+}
 
 @Composable
 fun IconoAnillando(
@@ -27,10 +42,17 @@ fun IconoAnillando(
 ) {
     var rotacion by remember { mutableStateOf(0f) }
     val alTerminarActual by rememberUpdatedState(alTerminar)
-    // Los fotogramas de withFrameNanos no dependen de las escalas de animación del sistema.
-    LaunchedEffect(activo) {
+    val activas = animacionesActivas()
+    // El reloj propio de fotogramas no depende de los tiempos de Compose,
+    // pero con la escala del sistema en 0 no hay bucle y se avisa al terminar.
+    LaunchedEffect(activo, activas) {
         if (!activo) {
             rotacion = 0f
+            return@LaunchedEffect
+        }
+        if (!activas) {
+            rotacion = 0f
+            alTerminarActual()
             return@LaunchedEffect
         }
         var inicioNanos: Long? = null
@@ -70,8 +92,9 @@ fun IconoGirando(
     tint: Color
 ) {
     var rotacion by remember { mutableStateOf(0f) }
-    LaunchedEffect(activo) {
-        if (!activo) {
+    val activas = animacionesActivas()
+    LaunchedEffect(activo, activas) {
+        if (!activo || !activas) {
             rotacion = 0f
             return@LaunchedEffect
         }
@@ -109,9 +132,15 @@ fun IconoPulso(
     // El anterior empieza en null: una fila que entra con un aviso nuevo pulsa al componerse,
     // y quien guarda empieza en null para no pulsar solo por abrir la pantalla.
     var anterior by remember { mutableStateOf<Any?>(null) }
-    LaunchedEffect(disparador) {
+    val activas = animacionesActivas()
+    LaunchedEffect(disparador, activas) {
         if (disparador == null) {
             anterior = null
+            escala = 1f
+            return@LaunchedEffect
+        }
+        if (!activas) {
+            anterior = disparador
             escala = 1f
             return@LaunchedEffect
         }
