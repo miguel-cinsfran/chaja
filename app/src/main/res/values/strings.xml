@@ -40,7 +40,7 @@
     <string name="departamentos_ninguno">Ningún departamento elegido</string>
     <string name="departamentos_uno">1 departamento elegido</string>
     <string name="departamentos_varios">%1$d departamentos elegidos</string>
-    <string name="departamentos_y"> y </string>
+    <string name="departamentos_y">" y "</string>
     <string name="abrir_departamentos">Elegir departamentos</string>
     <string name="cerrar_departamentos">Cerrar</string>
     <string name="usar_ubicacion">Usar mi ubicación</string>
